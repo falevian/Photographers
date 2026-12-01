@@ -11,13 +11,13 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="HC-110">
-<title>Revelado HC-110 · Rafael Vida</title>
+<title>Revelado: HC-110, D-76, XTOL y Rodinal · Rafael Vida</title>
 <meta name="author" content="Rafael Vida">
-<meta name="description" content="Revelado con Kodak HC-110 en tanque Paterson: dilución, jarabe, volumen y tiempo para tu película, corregidos por temperatura y agitación, con temporizador de agitación y el proceso completo.">
+<meta name="description" content="Revelado en tanque Paterson con HC-110, D-76 o ID-11, XTOL y Rodinal: dilución, cantidades y tiempo para tu película según el fabricante, corregidos por temperatura y agitación, con temporizador de agitación y el proceso completo.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Photographers">
-<meta property="og:title" content="Revelado HC-110 · Rafael Vida">
-<meta property="og:description" content="Dilución, jarabe, volumen y tiempo para tu tanque Paterson, con temporizador de agitación.">
+<meta property="og:title" content="Revelado: HC-110, D-76, XTOL y Rodinal · Rafael Vida">
+<meta property="og:description" content="Dilución, cantidades y tiempo para tu tanque Paterson con cuatro reveladores, y temporizador de agitación.">
 <meta property="og:url" content="https://lab.rafaelvida.com/revelado-hc110.html">
 <link rel="canonical" href="https://lab.rafaelvida.com/revelado-hc110.html">
 <meta property="og:image" content="https://lab.rafaelvida.com/og/film.png">
@@ -137,13 +137,14 @@ a{color:inherit;text-underline-offset:3px}
 <body>
 <header class="band"><div class="wrap">
 <p class="hint" style="margin-bottom:8px"><a href="index.html">← Laboratorio</a></p>
-<h1>Revelado HC-110</h1>
-<p class="lead">Dilución, jarabe, volumen y tiempo para tu tanque Paterson, con temporizador de agitación. Los ajustes se guardan en este navegador.</p>
+<h1>Revelado</h1>
+<p class="lead">HC-110, D-76 o ID-11, XTOL y Rodinal: dilución, cantidades y tiempo para tu tanque Paterson, con temporizador de agitación. ¿Dudas con el revelador? <a href="recomendador-revelador.html">Usa el recomendador</a>. Los ajustes se guardan en este navegador.</p>
 </div></header>
 
 <main class="band" style="padding-top:0"><div class="wrap">
 <section class="calc">
 <div class="ctl">
+ <div class="f"><label for="dev">Revelador</label><select id="dev"></select><span class="hint" id="devHint"></span></div>
  <div class="f"><label for="film">Película</label><select id="film"></select></div>
  <div class="row2">
   <div class="f"><label for="ei">Exposición (EI)</label><select id="ei"></select></div>
@@ -156,8 +157,9 @@ a{color:inherit;text-underline-offset:3px}
  </div>
  <div class="row2">
   <div class="f"><label for="temp">Temperatura (°C)</label><input type="number" id="temp" step="0.5" min="16" max="26" inputmode="decimal"></div>
-  <div class="f"><label for="pers">Ajuste personal (%)</label><input type="number" id="pers" step="1" min="-40" max="40" inputmode="numeric"><span class="hint">Se guarda por película. Para escanear prueba −10.</span></div>
+  <div class="f"><label for="pers">Ajuste personal (%)</label><input type="number" id="pers" step="1" min="-40" max="40" inputmode="numeric"><span class="hint">Se guarda por película y revelador. Para escanear prueba −10.</span></div>
  </div>
+ <div class="f"><label for="con">Contraste buscado</label><select id="con"><option value="-15">Suave: −15 % de tiempo</option><option value="-10">Algo suave: −10 %</option><option value="0">Normal: el del fabricante</option><option value="10">Algo alto: +10 %</option><option value="15">Alto: +15 %</option></select><span class="hint">Kodak (J-78) propone variar el tiempo entre un 10 y un 15 % para corregir el contraste.</span></div>
  <div class="f"><label for="ag">Agitación</label><select id="ag"></select><span class="hint" id="agHint"></span></div>
  <div class="row2" id="agCustom" hidden>
   <div class="f"><label for="ci0">Inicial (s)</label><input type="number" id="ci0" min="0" max="120"></div>
@@ -176,7 +178,7 @@ a{color:inherit;text-underline-offset:3px}
  <div class="fig" id="dialBox"><svg id="dial" aria-hidden="true"></svg><div class="ctr"><b id="cT">10:00</b><span id="cS"></span></div></div>
  <div class="figs">
   <div><small>Dilución</small><b id="oDil"></b></div>
-  <div><small>Jarabe</small><b id="oSyr"></b></div>
+  <div><small id="oSyrL">Jarabe</small><b id="oSyr"></b></div>
   <div><small>Agua</small><b id="oWat"></b></div>
   <div><small>Por rollo</small><b id="oPer"></b></div>
  </div>
@@ -189,8 +191,8 @@ a{color:inherit;text-underline-offset:3px}
 
 <section style="margin-top:40px">
 <h2 id="tblH">Todas las diluciones</h2>
-<p class="hint">Toca una fila para fijar esa dilución. “Volumen” es el que da el jarabe mínimo con margen, sin pasar del máximo del tanque. “Sin margen” cumple el mínimo justo; “no cabe” significa que ni llenando el tanque se llega al mínimo.</p>
-<div class="tblw"><table><thead><tr><th>Dilución</th><th class="n">Tiempo</th><th class="n">Volumen</th><th class="n">Jarabe</th><th class="n">Por rollo</th><th>Estado</th></tr></thead><tbody id="tbl"></tbody></table></div>
+<p class="hint">Toca una fila para fijar esa dilución. “Volumen” es el que da el mínimo de revelador con margen, sin pasar del máximo del tanque. “Sin margen” cumple el mínimo justo; “no cabe” significa que ni llenando el tanque se llega al mínimo; “sin dato” significa que el fabricante no publica tiempo para esa combinación.</p>
+<div class="tblw"><table><thead><tr><th>Dilución</th><th class="n">Tiempo</th><th class="n">Volumen</th><th class="n" id="thSyr">Jarabe</th><th class="n">Por rollo</th><th>Estado</th></tr></thead><tbody id="tbl"></tbody></table></div>
 </section>
 
 <section class="cols" style="margin-top:40px">
@@ -202,13 +204,14 @@ a{color:inherit;text-underline-offset:3px}
 <div>
 <h2>Criterio</h2>
 <div class="row2">
- <div class="f"><label for="cmin">Mínimo propio por rollo (ml)</label><input type="number" id="cmin" step="0.5" min="2" max="20"></div>
+ <div class="f"><label for="cmin">HC-110: mínimo propio de jarabe por rollo (ml)</label><input type="number" id="cmin" step="0.5" min="2" max="20"></div>
+ <div class="f"><label for="rmin">Rodinal: mínimo de concentrado por rollo (ml)</label><input type="number" id="rmin" step="0.5" min="2" max="20"><span class="hint">Criterio propio: la hoja de Agfa leída no da un mínimo.</span></div>
  <div class="f"><label for="marg">Margen preferido (×)</label><input type="number" id="marg" step="0.05" min="1" max="2"><span class="hint">El automático intenta llenar el tanque hasta tener este margen.</span></div>
  <div class="f"><label for="tmin">Tiempo mínimo (min)</label><input type="number" id="tmin" step="0.5" min="4" max="20"></div>
  <div class="f"><label for="tmax">Tiempo máximo (min)</label><input type="number" id="tmax" step="0.5" min="5" max="30"></div>
 </div>
 <label class="chk"><input type="checkbox" id="kodak"> Exigir además la capacidad de Kodak en tanque (6,3 ml por rollo de A a D, 6,9 en E y más diluidas)</label>
-<p class="lab" style="margin:14px 0 2px">Diluciones que puede elegir el modo automático</p>
+<p class="lab" style="margin:14px 0 2px">Diluciones de HC-110 que puede elegir el modo automático</p>
 <div class="chks" id="dilsOn"></div>
 <details>
 <summary>Más ajustes: tanques, avisos y proceso</summary>
@@ -225,7 +228,7 @@ a{color:inherit;text-underline-offset:3px}
 <label class="chk"><input type="checkbox" id="snd"> Sonido en el temporizador</label>
 </details>
 <details>
-<summary>Tus películas y copia de ajustes</summary>
+<summary>Tus películas (HC-110) y copia de ajustes</summary>
 <div class="row2">
  <div class="f"><label for="uName">Nombre</label><input type="text" id="uName" placeholder="Fomapan 400"></div>
  <div class="f"><label for="uEi">EI</label><input type="number" id="uEi" min="1" max="12800"></div>
@@ -246,7 +249,10 @@ a{color:inherit;text-underline-offset:3px}
 <section style="margin-top:32px">
 <details>
 <summary>Cómo se calcula y de dónde salen los datos</summary>
-<p>El tiempo de la fuente se lleva a cada dilución en proporción al volumen total por parte de jarabe: tiempo × (1 + n) / (1 + n de la fuente). Es la regla habitual para HC-110 y sirve dentro del rango de agitación normal.</p>
+<p><b>HC-110.</b> El tiempo de la fuente se lleva a cada dilución en proporción al volumen total por parte de jarabe: tiempo × (1 + n) / (1 + n de la fuente). Es la regla habitual para HC-110 y sirve dentro del rango de agitación normal.</p>
+<p><b>D-76 o ID-11, XTOL y Rodinal.</b> Aquí no se extrapola: cada dilución usa el tiempo que publica el fabricante para esa película y ese EI, y donde no lo publica aparece “sin dato”. Cuando Ilford y Kodak dan cifras distintas para la misma combinación, eliges la fuente. Ilford da tiempos separados para su ID-11 y para el D-76 de Kodak, que comparten fórmula de partida; por eso figuran como dos fuentes. Los tiempos de T-Max salen de las hojas de la película (F-4016 y F-4043, emulsiones de 2007); la hoja del D-76 (J-78) conserva cifras más largas de las emulsiones anteriores.</p>
+<p>Mínimos por rollo: XTOL, 100 ml de stock (Kodak J-109). D-76: Kodak (J-78) revela un rollo en 473 ml de 1+1 y admite uno en 237 ml alargando el tiempo un 10 %, que la página aplica sola cuando tocan menos de 236 ml de stock por rollo; uso esos 118 ml como mínimo también en 1+3. Rodinal: la hoja de Agfa leída no da mínimo; el valor de partida, 5 ml de concentrado por rollo, es criterio propio y se cambia en Criterio. Los tiempos de Agfa buscan γ 0,65, más contraste que el índice 0,56 de Kodak: para escanear o para ampliadora de condensador conviene acortarlos.</p>
+<p>D-76 y XTOL en stock se pueden reutilizar (Kodak: 4 rollos por litro de D-76 alargando un 15 % tras cada 4 rollos por galón); diluidos y Rodinal son de un solo uso. La página calcula siempre un solo uso.</p>
 <p>La temperatura sigue t(T) = t(20 °C) · e^(−0,097 · (T − 20)), ajustada a la tabla de Kodak para Tri-X 400 en dilución B (4½ min a 18 °C, 3¾ a 20, 3 a 22, 2½ a 24) y coherente con la regla de Ilford (4 min a 20 °C equivalen a 3 a 23 °C y 6 a 16 °C).</p>
 <p>Si cambias el intervalo de agitación respecto al de la fuente, el tiempo se corrige un 7 % por cada vez que se dobla el intervalo. Es una estimación, no un dato de fabricante.</p>
 <p>El jarabe mínimo por rollo sale de la tabla de capacidad de Kodak para tanque sin reponer: 10 rollos o láminas 8×10 por litro en A, 8 en C, 5 en B, 4 en D y 3 en E; la F no la recomienda en tanque. Eso son 6,25 ml de jarabe por rollo de A a D y 6,9 en E. Para H y G Kodak no da cifra, así que aplico al menos lo de la E: cuanto más diluido, más se nota el agotamiento.</p>
@@ -258,6 +264,12 @@ a{color:inherit;text-underline-offset:3px}
 <li><a href="https://manualmachine.com/kodak/p255/860311-user-manual">Kodak P-255, Technical Pan</a></li>
 <li><a href="https://ilfordphoto.com/amfile/file/download/file/1903/product/691">Ilford HP5 Plus</a>, <a href="https://www.ilfordphoto.com/amfile/file/download/file/1919/product/687">FP4 Plus</a>, <a href="https://www.ilfordphoto.com/amfile/file/download/file/1905/product/431">Pan F Plus</a>, <a href="https://www.ilfordphoto.com/amfile/file/download/file/3/product/680">Delta 100</a>, <a href="https://ilfordphoto.com/amfile/file/download/file/1915/product/424">Delta 400</a>, <a href="https://www.ilfordphoto.com/amfile/file/download/file/1913/product/682">Delta 3200</a></li>
 <li><a href="https://ilfordphoto.com/guide-to-chemistry-for-processing-film">Ilford, volúmenes en tanque Paterson y diluciones de paro y fijador</a></li>
+<li><a href="https://pages.physics.wisc.edu/instructional/phys109/yoshi/Photography_Lab/ILFORD_Info/ILFORD_Film_Processing_Chart.pdf">Ilford, carta de procesado de película (agosto de 2004): ID-11, D-76, Rodinal y XTOL para Pan F, FP4, HP5 y las Delta</a></li>
+<li><a href="https://www.freestylephoto.com/pdf/product_pdfs/kodak/Kodak_Tmax400.pdf">Kodak F-4043, T-Max 400</a> y F-4016, T-Max 100 y 400 (octubre de 2007)</li>
+<li>Kodak J-78, D-76 (diciembre de 2017): agitación, capacidad y recargo del 10 %; Kodak J-109, XTOL (marzo de 2008): tiempos y 100 ml de stock por rollo</li>
+<li>Agfa, folleto de Rodinal (γ 0,65; agitación continua el primer minuto y luego cada 30 s)</li>
+<li>JCH, nota de lanzamiento de StreetPan 400 (2016): tiempos sin temperatura ni agitación declaradas</li>
+<li><a href="https://parallaxphotographic.coop/kentmere-film-developing-times/">Parallax</a> y <a href="https://thomaspinte.com/temps-developpement-argentique/harman-et-kentmere/kentmere-pan-400/">T. Pinte</a>, que citan la hoja de Harman para Kentmere Pan 400 (la hoja original no se ha podido leer; para Rodinal discrepan, 7½ y 11½ min, y por eso no se incluye)</li>
 <li><a href="https://www.digitaltruth.com/chart/notes.php">Massive Dev Chart, notas de diluciones de HC-110</a> y <a href="https://www.photrio.com/forum/posts/3001312/">cita de sus tiempos para Tri-X 400</a></li>
 <li><a href="https://filmdev.org/developer/show/1009?page=39">FilmDev, receta de StreetPan 400 en HC-110 1+31</a></li>
 </ul>
@@ -276,6 +288,7 @@ a{color:inherit;text-underline-offset:3px}
  <div class="btns"><button class="btn go" id="tmGo">Empezar</button><button class="btn" id="tmNext">Fase siguiente</button><button class="btn" id="tmRe">Repetir fase</button><button class="btn" id="tmX">Cerrar</button></div>
 </div>
 
+<script src="revelado-datos.js"></script>
 <script>
 {
 const DILS=[['A',15],['C',19],['B',31],['D',39],['E',47],['H',63],['F',79],['G',119]].map(([id,k])=>({id,k}));
@@ -284,26 +297,12 @@ const AGS={
  ilford:{name:'Ilford: 4 inversiones en 10 s, cada minuto',i0:10,n0:4,P:60,d:10,n:4},
  kodak:{name:'Kodak: cada 30 s, 3 inversiones en 5 s',i0:10,n0:5,P:30,d:5,n:3},
  cont:{name:'Continua el primer minuto, luego 3 inversiones por minuto',i0:60,n0:30,P:60,d:5,n:3},
- red:{name:'Reducida: 30 s al inicio, luego 4 inversiones cada 3 min',i0:30,n0:15,P:180,d:10,n:4}
+ red:{name:'Reducida: 30 s al inicio, luego 4 inversiones cada 3 min',i0:30,n0:15,P:180,d:10,n:4},
+ agfa:{name:'Agfa: continua el primer minuto, luego cada 30 s',i0:60,n0:30,P:30,d:5,n:1}
 };
-const K='Kodak J-24 / F-4017',I='Ilford, hoja técnica';
-const FILMS=[
- {id:'hp5',name:'Ilford HP5 Plus',eis:[{ei:400,refs:[{d:'B',t:5,s:I+' (nov 2018)',a:'ilford'},{d:'H',t:11,s:'FilmDev, receta de usuario',a:'ilford'}]},{ei:800,refs:[{d:'B',t:7.5,s:I,a:'ilford'}]},{ei:1600,refs:[{d:'B',t:11,s:I,a:'ilford'}]}]},
- {id:'trix',name:'Kodak Tri-X 400',eis:[{ei:400,refs:[{d:'B',t:3.75,s:K,a:'kodak'},{d:'B',t:4.5,s:'MDC, 4,5 a 6 min (el de Kodak se considera corto)',a:'kodak'}]}]},
- {id:'sp',name:'JCH StreetPan 400',eis:[{ei:400,refs:[{d:'B',t:5,s:'FilmDev, receta de usuario',a:'cont'}]}]},
- {id:'tp',name:'Kodak Technical Pan 2415',lock:['F'],note:'Technical Pan solo en dilución F: es la que Kodak da para contraste pictórico (índice 0,80 a 0,95). Aun así queda contrastada; pensada para escanear.',eis:[{ei:32,refs:[{d:'F',t:6,s:'Kodak P-255, extremo bajo del rango',a:'kodak'}]},{ei:64,refs:[{d:'F',t:12,s:'Kodak P-255, extremo alto del rango',a:'kodak'}]}]},
- {id:'fp4',name:'Ilford FP4 Plus',eis:[{ei:50,refs:[{d:'B',t:6,s:I,a:'ilford'}]},{ei:125,refs:[{d:'B',t:9,s:I,a:'ilford'},{d:'B',t:5,s:'Photrio, datos de un usuario (Ilford resulta contrastado)',a:'ilford'}]},{ei:200,refs:[{d:'B',t:12,s:I,a:'ilford'}]}]},
- {id:'panf',name:'Ilford Pan F Plus',eis:[{ei:50,refs:[{d:'B',t:4,s:I,a:'ilford'}]}]},
- {id:'d100',name:'Ilford Delta 100',eis:[{ei:50,refs:[{d:'B',t:5,s:I,a:'ilford'}]},{ei:100,refs:[{d:'B',t:6,s:I,a:'ilford'}]},{ei:200,refs:[{d:'B',t:8,s:I,a:'ilford'}]}]},
- {id:'d400',name:'Ilford Delta 400',eis:[{ei:200,refs:[{d:'B',t:5,s:I,a:'ilford'}]},{ei:400,refs:[{d:'B',t:7.5,s:I+' (nov 2018)',a:'ilford'}]},{ei:800,refs:[{d:'B',t:10,s:I,a:'ilford'}]},{ei:1600,refs:[{d:'B',t:13.5,s:I,a:'ilford'}]}]},
- {id:'d3200',name:'Ilford Delta 3200',eis:[{ei:800,refs:[{d:'B',t:7.5,s:I,a:'ilford'}]},{ei:1600,refs:[{d:'B',t:9,s:I,a:'ilford'}]},{ei:3200,refs:[{d:'B',t:14.5,s:I,a:'ilford'}]}]},
- {id:'tx320',name:'Kodak Tri-X 320',eis:[{ei:320,refs:[{d:'B',t:4.75,s:K,a:'kodak'}]}]},
- {id:'tmx',name:'Kodak T-Max 100',eis:[{ei:100,refs:[{d:'B',t:6,s:'Kodak J-24',a:'kodak'}]}]},
- {id:'tmy',name:'Kodak T-Max 400',eis:[{ei:400,refs:[{d:'B',t:6,s:'Kodak J-24',a:'kodak'}]}]},
- {id:'k400',name:'Kentmere Pan 400',eis:[{ei:400,refs:[{d:'F',t:16,s:'MDC, citado en Photrio',a:'ilford'}]}]}
-];
-const DEF={film:'hp5',ei:400,src:0,tank:3,fmt:'35',rolls:2,temp:20,ag:'src',cust:{i0:10,n0:4,P:60,d:10,n:4},dil:'auto',vol:'',
- cfg:{cmin:6,kodak:true,marg:1.25,tmin:7,tmax:12,on:['B','D','E','H'],pr35:290,pr120:500,drain:10,pre:5,stopT:30,fixT:5,wetT:30,snd:true,vmax:{2:600,3:1000,5:1500,8:2500}},pers:{},films:[]};
+const {FILMS,DEVS,SRC,eisFor}=REV;
+const DEF={dev:'hc110',con:0,film:'hp5',ei:400,src:0,tank:3,fmt:'35',rolls:2,temp:20,ag:'src',cust:{i0:10,n0:4,P:60,d:10,n:4},dil:'auto',vol:'',
+ cfg:{cmin:6,rmin:5,kodak:true,marg:1.25,tmin:7,tmax:12,on:['B','D','E','H'],pr35:290,pr120:500,drain:10,pre:5,stopT:30,fixT:5,wetT:30,snd:true,vmax:{2:600,3:1000,5:1500,8:2500}},pers:{},films:[]};
 const TANKS={2:{c35:2,c120:1},3:{c35:3,c120:2},5:{c35:5,c120:3},8:{c35:8,c120:5}};
 const KEY='revelado-hc110-v1';
 const clone=o=>JSON.parse(JSON.stringify(o));
@@ -317,59 +316,74 @@ const fmt=s=>{s=Math.max(0,Math.round(s));return Math.floor(s/60)+':'+String(s%6
 const r5=s=>Math.round(s/5)*5;
 const allFilms=()=>FILMS.concat(S.films);
 const film=()=>allFilms().find(f=>f.id===S.film)||FILMS[0];
-const eiObj=()=>{const f=film();return f.eis.find(e=>e.ei==S.ei)||f.eis[0]};
-const ref=()=>{const e=eiObj();return e.refs[S.src]||e.refs[0]};
-const agFor=()=>S.ag==='src'?AGS[ref().a]||AGS.ilford:S.ag==='custom'?S.cust:AGS[S.ag];
+const HC=()=>S.dev==='hc110'||!DEVS[S.dev];
+const DV=()=>DEVS[HC()?'hc110':S.dev];
+const dils=()=>HC()?DILS:DV().dils.map(([id,k])=>({id,k}));
+const dlab=d=>HC()?`${d.id} · 1+${d.k}`:d.id;
+const eisOf=f=>HC()?f.eis:eisFor(S.dev,f.id);
+const eiObj=()=>{const L=eisOf(film());return L.find(e=>e.ei==S.ei)||L.find(e=>e.ei==film().iso)||L[0]||null};
+const ref=()=>{const e=eiObj();return e?e.refs[S.src]||e.refs[0]:null};
+const pKey=f=>HC()?f.id:S.dev+':'+f.id;
+const agFor=()=>S.ag==='src'?AGS[(ref()||{}).a]||AGS.ilford:S.ag==='custom'?S.cust:AGS[S.ag];
 
 const KCAP={A:10,C:8,B:5,D:4,E:3};
 const kPer=d=>KCAP[d.id]?1000/(1+d.k)/KCAP[d.id]:1000/48/3;
-const needPer=d=>S.cfg.kodak?Math.max(S.cfg.cmin,kPer(d)):S.cfg.cmin;
-const minTxt=d=>!S.cfg.kodak||S.cfg.cmin>=kPer(d)?`tu mínimo de ${nf(S.cfg.cmin)} ml`:KCAP[d.id]?`la capacidad que da Kodak para la dilución ${d.id} en tanque (${nf(kPer(d))} ml por rollo)`:`los ${nf(kPer(d))} ml por rollo que pide Kodak para la E, que aplico también a diluciones más altas`;
+const needPer=d=>!HC()?(S.dev==='rod'?S.cfg.rmin:DV().need):S.cfg.kodak?Math.max(S.cfg.cmin,kPer(d)):S.cfg.cmin;
+const minTxt=d=>S.dev==='xtol'&&!HC()?'los 100 ml de stock por rollo que pide Kodak (J-109)':S.dev==='d76'&&!HC()?'los 118 ml de stock por rollo que Kodak admite como mínimo (J-78)':S.dev==='rod'&&!HC()?`tu mínimo de ${nf(S.cfg.rmin)} ml de concentrado`:!S.cfg.kodak||S.cfg.cmin>=kPer(d)?`tu mínimo de ${nf(S.cfg.cmin)} ml`:KCAP[d.id]?`la capacidad que da Kodak para la dilución ${d.id} en tanque (${nf(kPer(d))} ml por rollo)`:`los ${nf(kPer(d))} ml por rollo que pide Kodak para la E, que aplico también a diluciones más altas`;
 function compute(){
- const f=film(),rf=ref(),c=S.cfg,tk=TANKS[S.tank],cap=S.fmt==='35'?tk.c35:tk.c120;
+ const f=film(),rf=ref(),c=S.cfg,hc=HC(),CN=DV().conc,tk=TANKS[S.tank],cap=S.fmt==='35'?tk.c35:tk.c120;
  const n=Math.min(Math.max(1,S.rolls|0),cap),per=S.fmt==='35'?c.pr35:c.pr120,vmin=n*per,vmax=+c.vmax[S.tank]||vmin;
+ if(!rf)return {none:true,f};
  const ag=agFor(),srcAg=AGS[rf.a]||AGS.ilford;
  const fT=Math.exp(-0.097*(S.temp-20));
  let fA=1;if(ag.P>0&&srcAg.P>0&&ag.P!==srcAg.P)fA=Math.min(1.2,Math.max(0.85,1+0.07*Math.log2(ag.P/srcAg.P)));
- const pp=+(S.pers[f.id]||0),fP=1+pp/100;
- const k0=DK(rf.d).k;
- const allowed=(f.lock||c.on).filter(id=>DK(id));
+ const pp=+(S.pers[pKey(f)]||0),fP=1+pp/100,fC=1+(+S.con||0)/100;
+ const k0=hc?DK(rf.d).k:0,DL=dils();
+ const allowed=hc?(f.lock||c.on).filter(id=>DK(id)):DL.map(d=>d.id);
+ const base=d=>hc?rf.t*60*(1+d.k)/(1+k0):rf.tt[d.id]!=null?rf.tt[d.id]*60:null;
  const fixV=S.vol!==''&&+S.vol>0?+S.vol:null;
- const rows=DILS.map(d=>{
-  const t=rf.t*60*(1+d.k)/(1+k0)*fT*fA*fP,need=needPer(d);
+ const rows=DL.map(d=>{
+  const b=base(d),need=needPer(d);let t=b==null?null:b*fT*fA*fP*fC;
   const want=Math.max(vmin,need*c.marg*n*(1+d.k));
   const v=fixV??Math.min(Math.ceil(want/50-1e-9)*50,vmax),per=v/(1+d.k)/n;
-  return {d,t,v,need,fits:Math.max(vmin,need*n*(1+d.k))<=vmax+1e-6,syr:v/(1+d.k),per,okC:per>=need-1e-6,okM:per>=need*c.marg-1e-6,ok:allowed.includes(d.id)};
+  const x10=!hc&&S.dev==='d76'&&d.id==='1+1'&&per<236-1e-6;if(x10&&t!=null)t*=1.1;
+  return {d,t,b,x10,has:t!=null,v,need,fits:Math.max(vmin,need*n*(1+d.k))<=vmax+1e-6,syr:v/(1+d.k),per,okC:per>=need-1e-6,okM:per>=need*c.marg-1e-6,ok:allowed.includes(d.id)&&t!=null};
  });
+ if(!rows.some(r=>r.has))return {none:true,f};
  const inWin=t=>t>=c.tmin*60-0.5&&t<=c.tmax*60+0.5;
  let pick=null,mode='';
- if(S.dil!=='auto'){pick={...rows.find(r=>r.d.id===S.dil)};mode='manual'}
+ const man=S.dil!=='auto'&&rows.find(r=>r.d.id===S.dil&&r.has);
+ if(man){pick={...man};mode='manual'}
  else{
   const cand=rows.filter(r=>r.ok&&r.v>=vmin).sort((a,b)=>b.d.k-a.d.k);
   let r=cand.find(r=>inWin(r.t)&&r.okM);mode='margen';
   if(!r){r=cand.find(r=>inWin(r.t)&&r.okC);mode='mínimo'}
   if(!r){r=cand.filter(r=>inWin(r.t)).sort((a,b)=>a.d.k-b.d.k)[0];mode='tiempo'}
-  if(!r){const dist=r=>r.t<c.tmin*60?c.tmin*60-r.t:r.t-c.tmax*60;r=(cand.length?cand:rows).slice().sort((a,b)=>dist(a)-dist(b))[0];mode='fuera'}
+  if(!r){const dist=r=>r.t<c.tmin*60?c.tmin*60-r.t:r.t-c.tmax*60;r=(cand.length?cand:rows.filter(r=>r.has)).slice().sort((a,b)=>dist(a)-dist(b))[0];mode='fuera'}
   pick={...r};
  }
  const t=r5(pick.t);
  const W=[];
  if(f.note)W.push(['i',f.note]);
  if(S.rolls>cap)W.push(['w',`Este tanque admite ${cap} ${S.fmt==='35'?'espirales de 35 mm':'espirales de 120'}; calculo con ${cap}.`]);
- if(!pick.okC)W.push(['w',`Solo ${nf(pick.per)} ml de jarabe por rollo, por debajo de ${minTxt(pick.d)}. Con negativos densos el revelador puede agotarse y bajar el contraste de las luces.`]);
- else if(!pick.okM)W.push(['i',`Sin margen: ${nf(pick.per)} ml de jarabe por rollo, justo por encima de ${minTxt(pick.d)}. Bien para negativos normales; con rollos muy expuestos o de escenas claras, mejor menos rollos o una dilución más concentrada.`]);
+ if(!pick.okC)W.push(['w',`Solo ${nf(pick.per,hc?1:0)} ml de ${CN} por rollo, por debajo de ${minTxt(pick.d)}. Con negativos densos el revelador puede agotarse y bajar el contraste de las luces.`]);
+ else if(!pick.okM)W.push(['i',`Sin margen: ${nf(pick.per,hc?1:0)} ml de ${CN} por rollo, justo por encima de ${minTxt(pick.d)}. Bien para negativos normales; con rollos muy expuestos o de escenas claras, mejor menos rollos o una dilución más concentrada.`]);
  if(t<300)W.push(['w','Menos de 5 minutos: Kodak e Ilford advierten de revelado irregular con tiempos tan cortos.']);
  else if(!inWin(t))W.push(['w',`El tiempo queda fuera de tu ventana de ${nf(c.tmin,1)} a ${nf(c.tmax,1)} min.`]);
  if(pick.v<vmin)W.push(['w',`${pick.v} ml no cubren ${n} espiral${n>1?'es':''}: hacen falta ${vmin} ml.`]);
  if(pick.v>vmax)W.push(['w',`${pick.v} ml superan la capacidad aproximada del tanque (${vmax} ml).`]);
  if(S.temp<18||S.temp>24)W.push(['w','Fuera de 18 a 24 °C la compensación por temperatura es menos fiable.']);
- if(/usuario|Photrio|MDC/.test(rf.s))W.push(['i',`Tiempo de partida no oficial: ${rf.s}. Conviene una prueba.`]);
+ if(pick.x10)W.push(['i','Menos de 236 ml de stock por rollo en 1+1: tiempo alargado un 10 %, como indica Kodak (J-78).']);
+ if(rf.src==='AG')W.push(['i','Agfa da este tiempo para γ 0,65, más contraste que el índice 0,56 de Kodak. Para escanear o ampliadora de condensador, prueba “Contraste: suave”.']);
+ if(!hc&&DL.some(d=>d.k===0)&&pick.d.k===0)W.push(['i','En stock el revelador se puede reutilizar; aquí se calcula como un solo uso.']);
+ if(/usuario|Photrio|MDC|JCH|citado/.test(rf.s))W.push(['i',`Tiempo de partida no oficial: ${rf.s}. Conviene una prueba.`]);
  if(fA!==1)W.push(['i',`Agitación distinta de la de la fuente: tiempo ${fA>1?'+':''}${nf((fA-1)*100,0)} % (estimación).`]);
  if(pick.d.id==='F'&&!f.lock)W.push(['i','Kodak no recomienda la dilución F en tanque por su poca capacidad.']);
+ if(hc||S.dev==='rod'){
  const syr=pick.syr,tool=syr<=10?'jeringa de 10 ml':syr<=20?'jeringa de 20 ml':'jeringa de 50 ml o probeta';
  const err=(syr<=10?0.2:syr<=20?0.3:0.5)/syr*100;
- W.push(['i',`Mide el jarabe con ${tool}: un error de ${nf(syr<=10?0.2:syr<=20?0.3:0.5)} ml supone un ${nf(err)} % de concentración. Disuélvelo en una jarra antes de verter.`]);
- return {f,rf,n,cap,vmin,vmax,ag,fT,fA,fP,pp,k0,rows,pick,t,W,mode};
+ W.push(['i',`Mide el ${CN} con ${tool}: un error de ${nf(syr<=10?0.2:syr<=20?0.3:0.5)} ml supone un ${nf(err)} % de concentración. Disuélvelo en una jarra antes de verter.`]);}
+ return {f,rf,n,cap,vmin,vmax,ag,fT,fA,fP,fC,pp,k0,rows,pick,t,W,mode,hc};
 }
 
 function arc(cx,cy,r,a0,a1){const p=a=>[cx+r*Math.cos(a),cy+r*Math.sin(a)];const[x0,y0]=p(a0),[x1,y1]=p(a1);return `M${x0.toFixed(1)} ${y0.toFixed(1)}A${r} ${r} 0 ${a1-a0>Math.PI?1:0} 1 ${x1.toFixed(1)} ${y1.toFixed(1)}`}
@@ -395,7 +409,7 @@ function fillStatic(){
  $('tank').innerHTML=Object.keys(TANKS).map(k=>`<button type="button" data-v="${k}">${k}</button>`).join('');
  $('fmt').innerHTML=`<button type="button" data-v="35">35 mm</button><button type="button" data-v="120">120</button>`;
  $('ag').innerHTML=`<option value="src">Igual que la fuente</option>`+Object.entries(AGS).map(([k,v])=>`<option value="${k}">${esc(v.name)}</option>`).join('')+`<option value="custom">Personalizada</option>`;
- $('dil').innerHTML=`<option value="auto">Automática</option>`+DILS.map(d=>`<option value="${d.id}">${d.id} · 1+${d.k}</option>`).join('');
+ $('dev').innerHTML=Object.entries(DEVS).map(([k,v])=>`<option value="${k}">${esc(v.name)}</option>`).join('');
  $('uDil').innerHTML=DILS.map(d=>`<option value="${d.id}"${d.id==='B'?' selected':''}>${d.id} · 1+${d.k}</option>`).join('');
  $('uAg').innerHTML=Object.entries(AGS).map(([k,v])=>`<option value="${k}">${esc(v.name)}</option>`).join('');
  $('dilsOn').innerHTML=DILS.map(d=>`<label class="chk"><input type="checkbox" data-d="${d.id}"> ${d.id} · 1+${d.k}</label>`).join('');
@@ -403,26 +417,31 @@ function fillStatic(){
  $('uList').innerHTML=S.films.length?S.films.map(f=>`<li>${esc(f.name)}, EI ${esc(f.eis[0].ei)}: ${esc(f.eis[0].refs[0].d)} ${esc(fmt(f.eis[0].refs[0].t*60))} <button class="btn" data-del="${esc(f.id)}" style="min-height:36px;padding:4px 10px;margin-left:6px">Quitar</button></li>`).join(''):'<li class="hint">Aún no has añadido ninguna.</li>';
 }
 function syncInputs(){
- const f=film();if(!f.eis.some(e=>e.ei==S.ei))S.ei=f.eis[0].ei;
+ if(!DEVS[S.dev])S.dev='hc110';
+ const f=film(),L=eisOf(f),eo=eiObj();if(eo)S.ei=eo.ei;
+ $('dev').value=S.dev;$('con').value=String(+S.con||0);if($('con').selectedIndex<0){S.con=0;$('con').value='0'}
  $('film').value=f.id;
- $('ei').innerHTML=f.eis.map(e=>`<option value="${e.ei}">EI ${e.ei}</option>`).join('');$('ei').value=S.ei;
- const refs=eiObj().refs;if(S.src>=refs.length)S.src=0;
- $('src').innerHTML=refs.map((r,i)=>`<option value="${i}">${esc(r.d)} ${esc(fmt(r.t*60))}, ${esc(r.s)}</option>`).join('');$('src').value=S.src;
+ $('ei').innerHTML=L.length?L.map(e=>`<option value="${e.ei}">EI ${e.ei}</option>`).join(''):'<option>Sin dato</option>';if(eo)$('ei').value=S.ei;
+ const refs=eo?eo.refs:[];if(S.src>=refs.length)S.src=0;
+ $('src').innerHTML=refs.length?refs.map((r,i)=>`<option value="${i}">${HC()?esc(r.d)+' '+esc(fmt(r.t*60))+', ':''}${esc(r.s)}</option>`).join(''):'<option>Sin dato</option>';if(refs.length)$('src').value=S.src;
+ const DL=dils();if(S.dil!=='auto'&&!DL.some(d=>d.id===S.dil))S.dil='auto';
+ $('dil').innerHTML=`<option value="auto">Automática</option>`+DL.map(d=>`<option value="${d.id}">${dlab(d)}</option>`).join('');
+ $('devHint').textContent=HC()?'':S.dev==='rod'?'Tiempos de tabla del fabricante por dilución, sin extrapolar. Un solo uso.':'Tiempos de tabla del fabricante por dilución, sin extrapolar.';
  for(const b of $('tank').children)b.setAttribute('aria-pressed',b.dataset.v==S.tank);
  for(const b of $('fmt').children)b.setAttribute('aria-pressed',b.dataset.v==S.fmt);
  const tk=TANKS[S.tank],cap=S.fmt==='35'?tk.c35:tk.c120;if(S.rolls>cap)S.rolls=cap;if(S.rolls<1)S.rolls=1;
- $('rolls').value=S.rolls;$('rolls').max=cap;$('temp').value=S.temp;$('pers').value=S.pers[f.id]||0;
+ $('rolls').value=S.rolls;$('rolls').max=cap;$('temp').value=S.temp;$('pers').value=S.pers[pKey(f)]||0;
  $('ag').value=S.ag;$('agCustom').hidden=S.ag!=='custom';
  for(const k of ['i0','n0','P','d','n'])$('c'+k).value=S.cust[k];
  $('dil').value=S.dil;$('vol').value=S.vol;
- const c=S.cfg;for(const k of ['cmin','marg','tmin','tmax','pr35','pr120','drain','pre','stopT','fixT','wetT'])$(k).value=c[k];
+ const c=S.cfg;for(const k of ['cmin','rmin','marg','tmin','tmax','pr35','pr120','drain','pre','stopT','fixT','wetT'])$(k).value=c[k];
  $('snd').checked=c.snd;$('kodak').checked=c.kodak;
  for(const i of $('dilsOn').querySelectorAll('input'))i.checked=c.on.includes(i.dataset.d);
  for(const k of Object.keys(TANKS))$('vm'+k).value=c.vmax[k];
 }
 function phases(R){
  const c=S.cfg,L=[];
- L.push({k:'dev',name:'Revelado',T:R.t,ag:R.ag,L:c.drain,sub:`HC-110 ${R.pick.d.id} · ${R.pick.v} ml · ${nf(S.temp,1)} °C`,d:`HC-110 ${R.pick.d.id} (1+${R.pick.d.k}): ${nf(R.pick.syr)} ml de jarabe en ${R.pick.v} ml, a ${nf(S.temp,1)} °C.`});
+ L.push({k:'dev',name:'Revelado',T:R.t,ag:R.ag,L:c.drain,sub:`${DV().short} ${R.pick.d.id} · ${R.pick.v} ml · ${nf(S.temp,1)} °C`,d:R.pick.d.k===0?`${DV().short} sin diluir: ${R.pick.v} ml de stock, a ${nf(S.temp,1)} °C.`:`${DV().short} ${R.hc?R.pick.d.id+' (1+'+R.pick.d.k+')':R.pick.d.id}: ${nf(R.pick.syr,R.hc||R.pick.syr<20?1:0)} ml de ${DV().conc} en ${R.pick.v} ml, a ${nf(S.temp,1)} °C.`});
  if(c.stopT>0)L.push({k:'stop',name:'Paro',T:c.stopT,ag:{i0:c.stopT,n0:Math.max(1,Math.round(c.stopT/2)),P:0,d:0,n:0},L:0,sub:'Ilfostop 1+19 o agua',d:`Ilfostop 1+19: ${nf(R.pick.v/20)} ml en ${R.pick.v} ml, o agua. Agitación continua.`});
  if(c.fixT>0)L.push({k:'fix',name:'Fijado',T:c.fixT*60,ag:AGS.ilford,L:0,sub:'Rapid Fixer 1+4',d:`Rapid Fixer 1+4: ${nf(R.pick.v/5,0)} ml en ${R.pick.v} ml. Ilford indica de 2 a 5 min.`});
  L.push({k:'w1',name:'Lavado 1',T:10,ag:{i0:10,n0:5,P:0,d:0,n:0},L:0,sub:'5 inversiones',d:'Llena con agua a la misma temperatura, 5 inversiones y vacía.'});
@@ -435,17 +454,24 @@ function agText(ag,T,L){const w=wins(T,ag,L);if(!w.length)return 'Sin agitación
  let s=ag.i0>0?`Al empezar, ${ag.n0} inversiones en ${ag.i0} s`:'';if(p.length)s+=`${s?'; luego ':''}${ag.n} en ${ag.d} s cada ${ag.P>=60&&ag.P%60===0?(ag.P/60===1?'minuto':ag.P/60+' min'):ag.P+' s'}`;
  return s+`. ${w.length} agitaciones y ${w.reduce((a,x)=>a+x.n,0)} inversiones en total.`}
 function render(){
- syncInputs();const R=compute();R0=R;
- const p=R.pick;
+ syncInputs();const R=compute();
+ const CN=DV().conc,CNc=CN[0].toUpperCase()+CN.slice(1);$('oSyrL').textContent=CNc;$('thSyr').textContent=CNc;
+ $('start').disabled=!!R.none;
+ if(R.none){R0=null;const m=`Sin dato del fabricante para ${R.f.name} en ${DV().short}.`;
+  $('cT').textContent='–:––';$('cS').textContent=R.f.name;for(const k of ['oDil','oSyr','oWat','oPer'])$(k).textContent='–';
+  $('oAg').textContent='';$('oSum').textContent='';$('oWarn').innerHTML=`<li>${esc(m)} Elige otro revelador o usa el <a href="recomendador-revelador.html?film=${esc(R.f.id)}">recomendador</a>, que solo propone combinaciones con tiempo publicado.</li>`;
+  $('tblH').textContent='Todas las diluciones';$('tbl').innerHTML=`<tr><td colspan="6">${esc(m)}</td></tr>`;$('phases').innerHTML='';$('dial').innerHTML='';
+  $('io').value=JSON.stringify(S);save();return}
+ R0=R;const p=R.pick,dec=R.hc||p.syr<20?1:0;
  $('cT').textContent=fmt(R.t);$('cS').textContent=`${R.f.name}, EI ${S.ei}`;
- $('oDil').textContent=`${p.d.id} · 1+${p.d.k}`;$('oSyr').textContent=`${nf(p.syr)} ml`;$('oWat').textContent=`${nf(p.v-p.syr,0)} ml`;$('oPer').textContent=`${nf(p.per)} ml`;
+ $('oDil').textContent=dlab(p.d);$('oSyr').textContent=`${nf(p.syr,dec)} ml`;$('oWat').textContent=`${nf(p.v-p.syr,0)} ml`;$('oPer').textContent=`${nf(p.per,dec)} ml`;
  $('oAg').textContent=`${R.n} rollo${R.n>1?'s':''} de ${S.fmt==='35'?'35 mm':'120'} en ${p.v} ml (mínimo para cubrir: ${R.vmin} ml). `+agText(R.ag,R.t,S.cfg.drain);
  $('oWarn').innerHTML=R.W.map(([k,t])=>`<li class="${k==='i'?'i':''}">${esc(t)}</li>`).join('');
- $('oSum').textContent=`${fmt(R.rf.t*60)} (${R.rf.d} a 20 °C) × ${1+p.d.k}/${1+R.k0} dilución × ${nf(R.fT,2)} temperatura × ${nf(R.fA,2)} agitación × ${nf(R.fP,2)} ajuste = ${fmt(p.t)}, redondeado a ${fmt(R.t)}.`;
+ $('oSum').textContent=(R.hc?`${fmt(R.rf.t*60)} (${R.rf.d} a 20 °C) × ${1+p.d.k}/${1+R.k0} dilución`:`${fmt(p.b)} (${DV().short} ${p.d.id} a 20 °C, ${R.rf.s})`)+` × ${nf(R.fT,2)} temperatura × ${nf(R.fA,2)} agitación × ${nf(R.fP,2)} ajuste`+(R.fC!==1?` × ${nf(R.fC,2)} contraste`:'')+(p.x10?' × 1,10 por poco volumen':'')+` = ${fmt(p.t)}, redondeado a ${fmt(R.t)}.`;
  $('tblH').textContent=`Todas las diluciones para ${R.n} rollo${R.n>1?'s':''} en el tanque de ${S.tank}`;
- $('tbl').innerHTML=R.rows.map(r0=>{const r=r0.d.id===p.d.id?p:r0,ch=[];if(r.t<300)ch.push('<span class="chip bad">corto</span>');else if(r.t<S.cfg.tmin*60)ch.push('<span class="chip">bajo ventana</span>');else if(r.t>S.cfg.tmax*60)ch.push('<span class="chip">largo</span>');else ch.push('<span class="chip">en ventana</span>');
-  if(!r.fits&&S.vol==='')ch.push('<span class="chip bad">no cabe</span>');if(!r.okC)ch.push('<span class="chip bad">poco jarabe</span>');else if(!r.okM)ch.push('<span class="chip">sin margen</span>');if(r.d.id==='F')ch.push('<span class="chip">Kodak: no en tanque</span>');if(!r.ok)ch.push('<span class="chip">desactivada</span>');
-  return `<tr data-d="${r.d.id}" class="${r.d.id===p.d.id?'pick':''}"><td>${r.d.id} · 1+${r.d.k}</td><td class="n">${fmt(r5(r.t))}</td><td class="n">${r.v} ml</td><td class="n">${nf(r.syr)} ml</td><td class="n">${nf(r.per)} ml</td><td>${ch.join('')}</td></tr>`}).join('');
+ $('tbl').innerHTML=R.rows.map(r0=>{const r=r0.d.id===p.d.id?p:r0,ch=[];if(!r.has)return `<tr><td>${dlab(r.d)}</td><td class="n">–</td><td class="n">–</td><td class="n">–</td><td class="n">–</td><td><span class="chip">sin dato del fabricante</span></td></tr>`;if(r.t<300)ch.push('<span class="chip bad">corto</span>');else if(r.t<S.cfg.tmin*60)ch.push('<span class="chip">bajo ventana</span>');else if(r.t>S.cfg.tmax*60)ch.push('<span class="chip">largo</span>');else ch.push('<span class="chip">en ventana</span>');
+  if(!r.fits&&S.vol==='')ch.push('<span class="chip bad">no cabe</span>');if(!r.okC)ch.push(`<span class="chip bad">poco ${CN}</span>`);if(r.x10)ch.push('<span class="chip">+10 % Kodak</span>');else if(!r.okM)ch.push('<span class="chip">sin margen</span>');if(R.hc&&r.d.id==='F')ch.push('<span class="chip">Kodak: no en tanque</span>');if(!r.ok&&R.hc)ch.push('<span class="chip">desactivada</span>');
+  return `<tr data-d="${r.d.id}" class="${r.d.id===p.d.id?'pick':''}"><td>${dlab(r.d)}</td><td class="n">${fmt(r5(r.t))}</td><td class="n">${r.v} ml</td><td class="n">${nf(r.syr,dec)} ml</td><td class="n">${nf(r.per,dec)} ml</td><td>${ch.join('')}</td></tr>`}).join('');
  $('phases').innerHTML=phases(R).map(x=>`<li><b>${esc(x.name)}</b><span class="t">${fmt(x.T)}</span><span class="d">${esc(x.d)}</span></li>`).join('');
  drawDial($('dial'),R.t,R.ag,S.cfg.drain,null,false);
  const st=clone(S);$('io').value=JSON.stringify(st);
@@ -454,7 +480,9 @@ function render(){
 
 /* eventos */
 const num=(v,d)=>{const x=parseFloat(String(v).replace(',','.'));return isFinite(x)?x:d};
-$('film').addEventListener('change',e=>{S.film=e.target.value;S.src=0;S.dil='auto';render()});
+$('dev').addEventListener('change',e=>{S.dev=e.target.value;S.src=0;S.dil='auto';render()});
+$('con').addEventListener('change',e=>{S.con=+e.target.value||0;render()});
+$('film').addEventListener('change',e=>{S.film=e.target.value;if(film().iso)S.ei=film().iso;S.src=0;S.dil='auto';render()});
 $('ei').addEventListener('change',e=>{S.ei=+e.target.value;S.src=0;render()});
 $('src').addEventListener('change',e=>{S.src=+e.target.value;render()});
 $('tank').addEventListener('click',e=>{const b=e.target.closest('button');if(b){S.tank=+b.dataset.v;render()}});
@@ -463,13 +491,13 @@ $('rMinus').addEventListener('click',()=>{S.rolls--;render()});
 $('rPlus').addEventListener('click',()=>{S.rolls++;render()});
 $('rolls').addEventListener('change',e=>{S.rolls=Math.round(num(e.target.value,1));render()});
 $('temp').addEventListener('change',e=>{S.temp=Math.min(26,Math.max(16,num(e.target.value,20)));render()});
-$('pers').addEventListener('change',e=>{S.pers[film().id]=Math.min(40,Math.max(-40,Math.round(num(e.target.value,0))));render()});
+$('pers').addEventListener('change',e=>{S.pers[pKey(film())]=Math.min(40,Math.max(-40,Math.round(num(e.target.value,0))));render()});
 $('ag').addEventListener('change',e=>{S.ag=e.target.value;render()});
 for(const k of ['i0','n0','P','d','n'])$('c'+k).addEventListener('change',e=>{S.cust[k]=Math.max(k==='d'||k==='n'?1:0,Math.round(num(e.target.value,0)));render()});
 $('dil').addEventListener('change',e=>{S.dil=e.target.value;render()});
 $('vol').addEventListener('change',e=>{const v=Math.round(num(e.target.value,0));S.vol=v>0?v:'';render()});
-$('tbl').addEventListener('click',e=>{const tr=e.target.closest('tr');if(tr){S.dil=S.dil===tr.dataset.d?'auto':tr.dataset.d;render()}});
-for(const k of ['cmin','marg','tmin','tmax','pr35','pr120','drain','pre','stopT','fixT','wetT'])$(k).addEventListener('change',e=>{S.cfg[k]=Math.max(0,num(e.target.value,DEF.cfg[k]));render()});
+$('tbl').addEventListener('click',e=>{const tr=e.target.closest('tr');if(tr&&tr.dataset.d){S.dil=S.dil===tr.dataset.d?'auto':tr.dataset.d;render()}});
+for(const k of ['cmin','rmin','marg','tmin','tmax','pr35','pr120','drain','pre','stopT','fixT','wetT'])$(k).addEventListener('change',e=>{S.cfg[k]=Math.max(0,num(e.target.value,DEF.cfg[k]));render()});
 $('snd').addEventListener('change',e=>{S.cfg.snd=e.target.checked;render()});
 $('kodak').addEventListener('change',e=>{S.cfg.kodak=e.target.checked;render()});
 $('dilsOn').addEventListener('change',e=>{const d=e.target.dataset.d;if(!d)return;const on=new Set(S.cfg.on);e.target.checked?on.add(d):on.delete(d);S.cfg.on=DILS.map(x=>x.id).filter(x=>on.has(x));if(!S.cfg.on.length)S.cfg.on=['B'];render()});
@@ -499,7 +527,7 @@ function schedule(){hush();if(!ctxA()||!TM.run)return;const now=AC.currentTime,e
 async function lock(){try{if('wakeLock' in navigator)wake=await navigator.wakeLock.request('screen')}catch(e){wake=null}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&TM&&TM.run)lock()});
 function vib(p){try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}}
-function openTimer(){const R=compute();TM={L:phases(R),i:0,run:false,acc:0,t0:0,done:false,last:'',
+function openTimer(){const R=compute();if(R.none)return;TM={L:phases(R),i:0,run:false,acc:0,t0:0,done:false,last:'',
  ph(){return this.L[this.i]},el(){return this.acc+(this.run?(performance.now()-this.t0)/1000:0)}};
  $('tm').hidden=false;document.body.style.overflow='hidden';paint();$('tmGo').focus()}
 function closeTimer(){if(TM)TM.run=false;hush();cancelAnimationFrame(raf);try{wake&&wake.release()}catch(e){}wake=null;$('tm').hidden=true;document.body.style.overflow='';TM=null;$('start').focus()}
@@ -534,6 +562,12 @@ let xArm=0;$('tmX').addEventListener('click',e=>{if(TM&&(TM.run||TM.acc>0)&&Date
 document.addEventListener('keydown',e=>{if(!TM)return;if(e.key===' '&&e.target.tagName!=='BUTTON'){e.preventDefault();go()}if(e.key==='Escape')$('tmX').click()});
 const tmRO=new ResizeObserver(()=>{if(TM)paint()});tmRO.observe($('tmBox'));
 
+/* entrada desde el recomendador: ?dev=&film=&ei=&dil=&con= */
+try{const q=new URLSearchParams(location.search);if(q.has('dev')||q.has('film')){
+ const d=q.get('dev'),f=q.get('film'),e=+q.get('ei'),dl=q.get('dil'),cn=+q.get('con');
+ if(d&&DEVS[d])S.dev=d;if(f&&allFilms().some(x=>x.id===f))S.film=f;if(e>0)S.ei=e;S.src=0;
+ S.dil=dl&&dils().some(x=>x.id===dl)?dl:'auto';if([-15,-10,0,10,15].includes(cn))S.con=cn;
+ history.replaceState(null,'',location.pathname)}}catch(e){}
 fillStatic();render();
 }
 </script>
