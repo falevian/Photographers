@@ -22,7 +22,7 @@ const FILMS=[
 const DEVS={
  hc110:{name:'Kodak HC-110',short:'HC-110',conc:'jarabe',concEn:'syrup'},
  d76:{name:'Kodak D-76 / Ilford ID-11',short:'D-76 / ID-11',conc:'stock',concEn:'stock',dils:[['stock',0],['1+1',1],['1+3',3]],need:118},
- xtol:{name:'Kodak XTOL',short:'XTOL',conc:'stock',concEn:'stock',dils:[['stock',0],['1+1',1]],need:100},
+ xtol:{name:'Kodak XTOL / Adox XT-3',short:'XTOL / XT-3',conc:'stock',concEn:'stock',dils:[['stock',0],['1+1',1]],need:100},
  rod:{name:'Rodinal (Adox, Agfa)',short:'Rodinal',conc:'concentrado',concEn:'concentrate',dils:[['1+25',25],['1+50',50]]}
 };
 /* Fuentes: nombre, agitación de la fuente y enlace. */
