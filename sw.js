@@ -4,13 +4,15 @@
 
    Las páginas se piden primero a la red, para que siempre salga la última versión
    cuando hay conexión, y se sirven de la copia guardada cuando no la hay. */
-const CACHE = 'campo-v2';
+const CACHE = 'campo-v3';
 const PAGINAS = [
   'exposicion-larga.html',
   'manual-exposicion-larga.html',
   'reciprocidad.html',
   'filtro-temporal.html',
   'revelado-hc110.html',
+  'recomendador-revelador.html',
+  'revelado-datos.js',
   'icons/exposicion-larga-180.png',
   'icons/manual-exposicion-larga-180.png',
   'icons/reciprocidad-180.png',
