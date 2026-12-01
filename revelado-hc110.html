@@ -189,7 +189,7 @@ a{color:inherit;text-underline-offset:3px}
 
 <section style="margin-top:40px">
 <h2 id="tblH">Todas las diluciones</h2>
-<p class="hint">Toca una fila para fijar esa dilución. “Volumen” es el mínimo que cubre las espirales y da tu jarabe mínimo por rollo; la fila marcada muestra la receta elegida, que puede usar más volumen para tener margen. “No cabe” significa que superaría la capacidad del tanque.</p>
+<p class="hint">Toca una fila para fijar esa dilución. “Volumen” es el que da el jarabe mínimo con margen, sin pasar del máximo del tanque. “Sin margen” cumple el mínimo justo; “no cabe” significa que ni llenando el tanque se llega al mínimo.</p>
 <div class="tblw"><table><thead><tr><th>Dilución</th><th class="n">Tiempo</th><th class="n">Volumen</th><th class="n">Jarabe</th><th class="n">Por rollo</th><th>Estado</th></tr></thead><tbody id="tbl"></tbody></table></div>
 </section>
 
@@ -202,11 +202,12 @@ a{color:inherit;text-underline-offset:3px}
 <div>
 <h2>Criterio</h2>
 <div class="row2">
- <div class="f"><label for="cmin">Jarabe mínimo por rollo (ml)</label><input type="number" id="cmin" step="0.5" min="2" max="20"></div>
- <div class="f"><label for="marg">Margen preferido (×)</label><input type="number" id="marg" step="0.05" min="1" max="2"></div>
+ <div class="f"><label for="cmin">Mínimo propio por rollo (ml)</label><input type="number" id="cmin" step="0.5" min="2" max="20"></div>
+ <div class="f"><label for="marg">Margen preferido (×)</label><input type="number" id="marg" step="0.05" min="1" max="2"><span class="hint">El automático intenta llenar el tanque hasta tener este margen.</span></div>
  <div class="f"><label for="tmin">Tiempo mínimo (min)</label><input type="number" id="tmin" step="0.5" min="4" max="20"></div>
  <div class="f"><label for="tmax">Tiempo máximo (min)</label><input type="number" id="tmax" step="0.5" min="5" max="30"></div>
 </div>
+<label class="chk"><input type="checkbox" id="kodak"> Exigir además la capacidad de Kodak en tanque (6,3 ml por rollo de A a D, 6,9 en E y más diluidas)</label>
 <p class="lab" style="margin:14px 0 2px">Diluciones que puede elegir el modo automático</p>
 <div class="chks" id="dilsOn"></div>
 <details>
@@ -248,7 +249,8 @@ a{color:inherit;text-underline-offset:3px}
 <p>El tiempo de la fuente se lleva a cada dilución en proporción al volumen total por parte de jarabe: tiempo × (1 + n) / (1 + n de la fuente). Es la regla habitual para HC-110 y sirve dentro del rango de agitación normal.</p>
 <p>La temperatura sigue t(T) = t(20 °C) · e^(−0,097 · (T − 20)), ajustada a la tabla de Kodak para Tri-X 400 en dilución B (4½ min a 18 °C, 3¾ a 20, 3 a 22, 2½ a 24) y coherente con la regla de Ilford (4 min a 20 °C equivalen a 3 a 23 °C y 6 a 16 °C).</p>
 <p>Si cambias el intervalo de agitación respecto al de la fuente, el tiempo se corrige un 7 % por cada vez que se dobla el intervalo. Es una estimación, no un dato de fabricante.</p>
-<p>El modo automático busca primero la dilución más diluida que da el jarabe mínimo con tu margen y un tiempo dentro de la ventana, usando el volumen mínimo que lo consigue; luego relaja el margen; si nada cumple, prioriza el tiempo y te avisa de la falta de concentrado.</p>
+<p>El jarabe mínimo por rollo sale de la tabla de capacidad de Kodak para tanque sin reponer: 10 rollos o láminas 8×10 por litro en A, 8 en C, 5 en B, 4 en D y 3 en E; la F no la recomienda en tanque. Eso son 6,25 ml de jarabe por rollo de A a D y 6,9 en E. Para H y G Kodak no da cifra, así que aplico al menos lo de la E: cuanto más diluido, más se nota el agotamiento.</p>
+<p>El modo automático busca primero la dilución más diluida que, llenando el tanque como mucho hasta su máximo, da ese mínimo con tu margen y un tiempo dentro de la ventana; luego acepta ir sin margen; si nada cumple, prioriza el tiempo y te avisa de la falta de concentrado.</p>
 <p>El Massive Dev Chart no admite consultas automáticas, así que los tiempos marcados como MDC proceden de citas publicadas de esa tabla. Comprueba en la base de tu tanque los volúmenes: Paterson indica 290 ml por espiral de 35 mm y 500 ml por espiral de 120.</p>
 <ul class="src">
 <li><a href="https://www.freestylephoto.com/pdf/product_pdfs/kodak/KodakHC110.pdf">Kodak J-24, HC-110: tiempos en tanque pequeño, agitación cada 30 s</a></li>
@@ -301,7 +303,7 @@ const FILMS=[
  {id:'k400',name:'Kentmere Pan 400',eis:[{ei:400,refs:[{d:'F',t:16,s:'MDC, citado en Photrio',a:'ilford'}]}]}
 ];
 const DEF={film:'hp5',ei:400,src:0,tank:3,fmt:'35',rolls:2,temp:20,ag:'src',cust:{i0:10,n0:4,P:60,d:10,n:4},dil:'auto',vol:'',
- cfg:{cmin:6,marg:1.25,tmin:7,tmax:12,on:['B','D','E','H'],pr35:290,pr120:500,drain:10,pre:5,stopT:30,fixT:5,wetT:30,snd:true,vmax:{2:600,3:1000,5:1500,8:2500}},pers:{},films:[]};
+ cfg:{cmin:6,kodak:true,marg:1.25,tmin:7,tmax:12,on:['B','D','E','H'],pr35:290,pr120:500,drain:10,pre:5,stopT:30,fixT:5,wetT:30,snd:true,vmax:{2:600,3:1000,5:1500,8:2500}},pers:{},films:[]};
 const TANKS={2:{c35:2,c120:1},3:{c35:3,c120:2},5:{c35:5,c120:3},8:{c35:8,c120:5}};
 const KEY='revelado-hc110-v1';
 const clone=o=>JSON.parse(JSON.stringify(o));
@@ -319,6 +321,10 @@ const eiObj=()=>{const f=film();return f.eis.find(e=>e.ei==S.ei)||f.eis[0]};
 const ref=()=>{const e=eiObj();return e.refs[S.src]||e.refs[0]};
 const agFor=()=>S.ag==='src'?AGS[ref().a]||AGS.ilford:S.ag==='custom'?S.cust:AGS[S.ag];
 
+const KCAP={A:10,C:8,B:5,D:4,E:3};
+const kPer=d=>KCAP[d.id]?1000/(1+d.k)/KCAP[d.id]:1000/48/3;
+const needPer=d=>S.cfg.kodak?Math.max(S.cfg.cmin,kPer(d)):S.cfg.cmin;
+const minTxt=d=>!S.cfg.kodak||S.cfg.cmin>=kPer(d)?`tu mínimo de ${nf(S.cfg.cmin)} ml`:KCAP[d.id]?`la capacidad que da Kodak para la dilución ${d.id} en tanque (${nf(kPer(d))} ml por rollo)`:`los ${nf(kPer(d))} ml por rollo que pide Kodak para la E, que aplico también a diluciones más altas`;
 function compute(){
  const f=film(),rf=ref(),c=S.cfg,tk=TANKS[S.tank],cap=S.fmt==='35'?tk.c35:tk.c120;
  const n=Math.min(Math.max(1,S.rolls|0),cap),per=S.fmt==='35'?c.pr35:c.pr120,vmin=n*per,vmax=+c.vmax[S.tank]||vmin;
@@ -330,31 +336,28 @@ function compute(){
  const allowed=(f.lock||c.on).filter(id=>DK(id));
  const fixV=S.vol!==''&&+S.vol>0?+S.vol:null;
  const rows=DILS.map(d=>{
-  const t=rf.t*60*(1+d.k)/(1+k0)*fT*fA*fP;
-  const need=Math.max(vmin,c.cmin*n*(1+d.k));
-  let v=fixV??Math.min(Math.ceil(need/50)*50,vmax);
-  if(!fixV&&need>vmax)v=vmax;
-  return {d,t,v,fits:need<=vmax,syr:v/(1+d.k),per:v/(1+d.k)/n,ok:allowed.includes(d.id)};
+  const t=rf.t*60*(1+d.k)/(1+k0)*fT*fA*fP,need=needPer(d);
+  const want=Math.max(vmin,need*c.marg*n*(1+d.k));
+  const v=fixV??Math.min(Math.ceil(want/50-1e-9)*50,vmax),per=v/(1+d.k)/n;
+  return {d,t,v,need,fits:Math.max(vmin,need*n*(1+d.k))<=vmax+1e-6,syr:v/(1+d.k),per,okC:per>=need-1e-6,okM:per>=need*c.marg-1e-6,ok:allowed.includes(d.id)};
  });
- const volAt=(d,cc)=>{const need=Math.max(vmin,cc*n*(1+d.k));if(fixV)return fixV/(1+d.k)/n>=cc&&fixV>=vmin?fixV:null;return need<=vmax?Math.min(Math.ceil(need/50)*50,vmax):null};
  const inWin=t=>t>=c.tmin*60-0.5&&t<=c.tmax*60+0.5;
  let pick=null,mode='';
- if(S.dil!=='auto'){const r=rows.find(r=>r.d.id===S.dil);pick={...r};mode='manual'}
+ if(S.dil!=='auto'){pick={...rows.find(r=>r.d.id===S.dil)};mode='manual'}
  else{
-  const cand=rows.filter(r=>r.ok).sort((a,b)=>b.d.k-a.d.k);
-  for(const cc of [c.cmin*c.marg,c.cmin]){
-   const r=cand.find(r=>inWin(r.t)&&volAt(r.d,cc)!=null);
-   if(r){const v=volAt(r.d,cc);pick={...r,v,syr:v/(1+r.d.k),per:v/(1+r.d.k)/n};mode=cc>c.cmin?'margen':'mínimo';break}
-  }
-  if(!pick){const tw=cand.filter(r=>inWin(r.t)).sort((a,b)=>a.d.k-b.d.k)[0];
-   if(tw){const v=fixV??vmax;pick={...tw,v,syr:v/(1+tw.d.k),per:v/(1+tw.d.k)/n};mode='tiempo'}}
-  if(!pick){const dist=r=>r.t<c.tmin*60?c.tmin*60-r.t:r.t-c.tmax*60;const r=(cand.length?cand:rows).slice().sort((a,b)=>dist(a)-dist(b))[0];pick={...r};mode='fuera'}
+  const cand=rows.filter(r=>r.ok&&r.v>=vmin).sort((a,b)=>b.d.k-a.d.k);
+  let r=cand.find(r=>inWin(r.t)&&r.okM);mode='margen';
+  if(!r){r=cand.find(r=>inWin(r.t)&&r.okC);mode='mínimo'}
+  if(!r){r=cand.filter(r=>inWin(r.t)).sort((a,b)=>a.d.k-b.d.k)[0];mode='tiempo'}
+  if(!r){const dist=r=>r.t<c.tmin*60?c.tmin*60-r.t:r.t-c.tmax*60;r=(cand.length?cand:rows).slice().sort((a,b)=>dist(a)-dist(b))[0];mode='fuera'}
+  pick={...r};
  }
  const t=r5(pick.t);
  const W=[];
  if(f.note)W.push(['i',f.note]);
  if(S.rolls>cap)W.push(['w',`Este tanque admite ${cap} ${S.fmt==='35'?'espirales de 35 mm':'espirales de 120'}; calculo con ${cap}.`]);
- if(pick.per<c.cmin-1e-9)W.push(['w',`Solo ${nf(pick.per)} ml de jarabe por rollo, por debajo de tu mínimo de ${nf(c.cmin)}. Con negativos densos el revelador puede agotarse y bajar el contraste de las luces.`]);
+ if(!pick.okC)W.push(['w',`Solo ${nf(pick.per)} ml de jarabe por rollo, por debajo de ${minTxt(pick.d)}. Con negativos densos el revelador puede agotarse y bajar el contraste de las luces.`]);
+ else if(!pick.okM)W.push(['i',`Sin margen: ${nf(pick.per)} ml de jarabe por rollo, justo por encima de ${minTxt(pick.d)}. Bien para negativos normales; con rollos muy expuestos o de escenas claras, mejor menos rollos o una dilución más concentrada.`]);
  if(t<300)W.push(['w','Menos de 5 minutos: Kodak e Ilford advierten de revelado irregular con tiempos tan cortos.']);
  else if(!inWin(t))W.push(['w',`El tiempo queda fuera de tu ventana de ${nf(c.tmin,1)} a ${nf(c.tmax,1)} min.`]);
  if(pick.v<vmin)W.push(['w',`${pick.v} ml no cubren ${n} espiral${n>1?'es':''}: hacen falta ${vmin} ml.`]);
@@ -362,7 +365,7 @@ function compute(){
  if(S.temp<18||S.temp>24)W.push(['w','Fuera de 18 a 24 °C la compensación por temperatura es menos fiable.']);
  if(/usuario|Photrio|MDC/.test(rf.s))W.push(['i',`Tiempo de partida no oficial: ${rf.s}. Conviene una prueba.`]);
  if(fA!==1)W.push(['i',`Agitación distinta de la de la fuente: tiempo ${fA>1?'+':''}${nf((fA-1)*100,0)} % (estimación).`]);
- if(mode==='mínimo'&&S.dil==='auto')W.push(['i','No hay dilución con margen sobre el mínimo de jarabe; uso la que lo cumple justo.']);
+ if(pick.d.id==='F'&&!f.lock)W.push(['i','Kodak no recomienda la dilución F en tanque por su poca capacidad.']);
  const syr=pick.syr,tool=syr<=10?'jeringa de 10 ml':syr<=20?'jeringa de 20 ml':'jeringa de 50 ml o probeta';
  const err=(syr<=10?0.2:syr<=20?0.3:0.5)/syr*100;
  W.push(['i',`Mide el jarabe con ${tool}: un error de ${nf(syr<=10?0.2:syr<=20?0.3:0.5)} ml supone un ${nf(err)} % de concentración. Disuélvelo en una jarra antes de verter.`]);
@@ -413,7 +416,7 @@ function syncInputs(){
  for(const k of ['i0','n0','P','d','n'])$('c'+k).value=S.cust[k];
  $('dil').value=S.dil;$('vol').value=S.vol;
  const c=S.cfg;for(const k of ['cmin','marg','tmin','tmax','pr35','pr120','drain','pre','stopT','fixT','wetT'])$(k).value=c[k];
- $('snd').checked=c.snd;
+ $('snd').checked=c.snd;$('kodak').checked=c.kodak;
  for(const i of $('dilsOn').querySelectorAll('input'))i.checked=c.on.includes(i.dataset.d);
  for(const k of Object.keys(TANKS))$('vm'+k).value=c.vmax[k];
 }
@@ -441,7 +444,7 @@ function render(){
  $('oSum').textContent=`${fmt(R.rf.t*60)} (${R.rf.d} a 20 °C) × ${1+p.d.k}/${1+R.k0} dilución × ${nf(R.fT,2)} temperatura × ${nf(R.fA,2)} agitación × ${nf(R.fP,2)} ajuste = ${fmt(p.t)}, redondeado a ${fmt(R.t)}.`;
  $('tblH').textContent=`Todas las diluciones para ${R.n} rollo${R.n>1?'s':''} en el tanque de ${S.tank}`;
  $('tbl').innerHTML=R.rows.map(r0=>{const r=r0.d.id===p.d.id?p:r0,ch=[];if(r.t<300)ch.push('<span class="chip bad">corto</span>');else if(r.t<S.cfg.tmin*60)ch.push('<span class="chip">bajo ventana</span>');else if(r.t>S.cfg.tmax*60)ch.push('<span class="chip">largo</span>');else ch.push('<span class="chip">en ventana</span>');
-  if(!r.fits&&S.vol==='')ch.push('<span class="chip bad">no cabe</span>');if(r.per<S.cfg.cmin-1e-9)ch.push('<span class="chip bad">poco jarabe</span>');if(!r.ok)ch.push('<span class="chip">desactivada</span>');
+  if(!r.fits&&S.vol==='')ch.push('<span class="chip bad">no cabe</span>');if(!r.okC)ch.push('<span class="chip bad">poco jarabe</span>');else if(!r.okM)ch.push('<span class="chip">sin margen</span>');if(r.d.id==='F')ch.push('<span class="chip">Kodak: no en tanque</span>');if(!r.ok)ch.push('<span class="chip">desactivada</span>');
   return `<tr data-d="${r.d.id}" class="${r.d.id===p.d.id?'pick':''}"><td>${r.d.id} · 1+${r.d.k}</td><td class="n">${fmt(r5(r.t))}</td><td class="n">${r.v} ml</td><td class="n">${nf(r.syr)} ml</td><td class="n">${nf(r.per)} ml</td><td>${ch.join('')}</td></tr>`}).join('');
  $('phases').innerHTML=phases(R).map(x=>`<li><b>${esc(x.name)}</b><span class="t">${fmt(x.T)}</span><span class="d">${esc(x.d)}</span></li>`).join('');
  drawDial($('dial'),R.t,R.ag,S.cfg.drain,null,false);
@@ -468,6 +471,7 @@ $('vol').addEventListener('change',e=>{const v=Math.round(num(e.target.value,0))
 $('tbl').addEventListener('click',e=>{const tr=e.target.closest('tr');if(tr){S.dil=S.dil===tr.dataset.d?'auto':tr.dataset.d;render()}});
 for(const k of ['cmin','marg','tmin','tmax','pr35','pr120','drain','pre','stopT','fixT','wetT'])$(k).addEventListener('change',e=>{S.cfg[k]=Math.max(0,num(e.target.value,DEF.cfg[k]));render()});
 $('snd').addEventListener('change',e=>{S.cfg.snd=e.target.checked;render()});
+$('kodak').addEventListener('change',e=>{S.cfg.kodak=e.target.checked;render()});
 $('dilsOn').addEventListener('change',e=>{const d=e.target.dataset.d;if(!d)return;const on=new Set(S.cfg.on);e.target.checked?on.add(d):on.delete(d);S.cfg.on=DILS.map(x=>x.id).filter(x=>on.has(x));if(!S.cfg.on.length)S.cfg.on=['B'];render()});
 $('vmaxes').addEventListener('change',e=>{const k=e.target.dataset.k;if(k){S.cfg.vmax[k]=Math.max(100,num(e.target.value,DEF.cfg.vmax[k]));render()}});
 $('uAdd').addEventListener('click',()=>{const name=$('uName').value.trim(),ei=Math.round(num($('uEi').value,0)),t=num($('uT').value,0);
