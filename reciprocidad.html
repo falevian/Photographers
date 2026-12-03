@@ -274,6 +274,8 @@ select {
 .ficha small { font: 500 12px/1 var(--f-num); color: var(--muted); }
 .ficha[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
 .ficha[aria-pressed="true"] small { color: var(--accent-ink); opacity: 0.85; }
+.nota-enlace { margin: 10px 2px 0; color: var(--muted); font-size: 14px; line-height: 1.4; }
+.nota-enlace[hidden] { display: none; }
 .subetq { font: 600 12px/1 var(--f-display); letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); margin-top: 4px; }
 .fila-enlace { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 2px; }
 .enlace {
@@ -440,7 +442,7 @@ tr.actual td { color: var(--accent); font-weight: 600; }
     </div>
     <div class="fila-enlace">
       <div class="subetq"><span data-lang="es">Al disparar</span><span data-lang="en">When shooting</span></div>
-      <button class="enlace" type="button" id="enlace" role="switch" aria-checked="true" aria-label="Mover los dos anillos a la vez" data-aria-es="Mover los dos anillos a la vez" data-aria-en="Move both rings together">
+      <button class="enlace" type="button" id="enlace" role="switch" aria-checked="false" aria-label="Mover los dos anillos a la vez" data-aria-es="Mover los dos anillos a la vez" data-aria-en="Move both rings together">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <g class="unido"><path d="M10 13a5 5 0 0 0 7.1 0l3-3a5 5 0 0 0-7.1-7.1l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.1 0l-3 3a5 5 0 0 0 7.1 7.1l1.7-1.7"/></g>
           <g class="roto"><path d="M15.5 13.5l2.6-2.6a4 4 0 0 0-5.7-5.7l-1.4 1.4"/><path d="M8.5 10.5l-2.6 2.6a4 4 0 0 0 5.7 5.7l1.4-1.4"/><path d="M4 4l2 2M18 18l2 2M15 3v2M3 15h2"/></g>
@@ -459,6 +461,7 @@ tr.actual td { color: var(--accent); font-weight: 600; }
       </div>
       <button class="paso" type="button" id="apt-mas" aria-label="Cerrar un tercio el diafragma de la toma" data-aria-es="Cerrar un tercio el diafragma de la toma" data-aria-en="Close the shooting aperture by one third">+</button>
     </div>
+    <p class="nota-enlace" id="enlace-nota" hidden><span data-lang="es">Enlazados, los dos anillos giran a la vez y la exposición no cambia. Suéltalos para disparar a otro diafragma que el de la medición.</span><span data-lang="en">Linked, both rings turn together and the exposure does not change. Unlink them to shoot at a different aperture from the metered one.</span></p>
   </section>
 
   <section class="bloque">
@@ -738,10 +741,14 @@ tr.actual td { color: var(--accent); font-weight: 600; }
   }
 
   // ------------------------------------------------------------ estado
-  var estado = { pelicula: 'trix', k: K0 + ETIQUETAS.indexOf('1/30'), filtros: ['nd10'], extra: 0, redondeo: 'exacto', apM: J8, apT: J8, enlazados: true };
+  var estado = { pelicula: 'trix', k: K0 + ETIQUETAS.indexOf('1/30'), filtros: ['nd10'], extra: 0, redondeo: 'exacto', apM: J8, apT: J8, enlazados: false, enl: 2 };
   try {
     var g = JSON.parse(localStorage.getItem('exposiciones-largas') || 'null');
-    if (g && typeof g === 'object') estado = Object.assign(estado, g);
+    if (g && typeof g === 'object') {
+      // los anillos nacían enlazados y así el diafragma no cambiaba la exposición: se sueltan una vez
+      if (g.enl !== 2) { g.enlazados = false; g.enl = 2; }
+      estado = Object.assign(estado, g);
+    }
   } catch (e) { /* sin almacenamiento: valores de ejemplo */ }
   function guardar() { try { localStorage.setItem('exposiciones-largas', JSON.stringify(estado)); } catch (e) {} }
 
@@ -1010,11 +1017,12 @@ tr.actual td { color: var(--accent); font-weight: 600; }
   }
   var anilloMedir = anillo('apM', 'apm', 'alMedir');
   var anilloDisparo = anillo('apT', 'apt', 'alDisparar');
-  if (estado.enlazados == null) estado.enlazados = true;
+  if (estado.enlazados == null) estado.enlazados = false;
   function pintarEnlace() {
     var b = $('enlace');
     b.setAttribute('aria-checked', estado.enlazados ? 'true' : 'false');
     $('enlace-txt').textContent = LBL(estado.enlazados ? 'enlazados' : 'sueltos');
+    $('enlace-nota').hidden = !estado.enlazados;
   }
   $('enlace').addEventListener('click', function () {
     estado.enlazados = !estado.enlazados;
