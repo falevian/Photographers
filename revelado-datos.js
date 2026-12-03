@@ -35,6 +35,7 @@ const SRC={
  KM:{es:'Kodak F-4016, T-Max (oct 2007)',en:'Kodak F-4016, T-Max (Oct 2007)',a:'kodak'},
  KY:{es:'Kodak F-4043, T-Max 400 (oct 2007)',en:'Kodak F-4043, T-Max 400 (Oct 2007)',a:'kodak'},
  KX:{es:'Kodak J-109, XTOL (mar 2008)',en:'Kodak J-109, XTOL (Mar 2008)',a:'kodak'},
+ AX:{es:'Adox XT-3 (tiempos de Kodak J-109, agitación de Adox)',en:'Adox XT-3 (Kodak J-109 times, Adox agitation)',a:'adox'},
  BE:{es:'Bellini, hoja de Eco Film (2021)',en:'Bellini, Eco Film data sheet (2021)',a:'bellini'},
  AG:{es:'Agfa, folleto de Rodinal (γ 0,65)',en:'Agfa Rodinal leaflet (γ 0.65)',a:'agfa'},
  JC:{es:'JCH, nota de lanzamiento (2016), sin temperatura ni agitación',en:'JCH launch note (2016), no temperature or agitation given',a:'ilford',soft:1},
@@ -85,7 +86,9 @@ const OT={
 function eisFor(dev,filmId){
  const rows=(OT[dev]||{})[filmId]||[],dl=DEVS[dev].dils,by={};
  for(const [ei,src,ts] of rows){const tt={};ts.split('/').forEach((x,i)=>{if(x!=='-')tt[dl[i][0]]=+x});
-  (by[ei]=by[ei]||[]).push({src,s:SRC[src].es,a:SRC[src].a,tt})}
+  (by[ei]=by[ei]||[]).push({src,s:SRC[src].es,a:SRC[src].a,tt});
+  /* Adox declara tiempos idénticos a los de XTOL: misma tabla, con su agitación */
+  if(dev==='xtol'&&src==='KX')by[ei].push({src:'AX',s:SRC.AX.es,a:SRC.AX.a,tt})}
  return Object.keys(by).map(Number).sort((a,b)=>a-b).map(ei=>({ei,refs:by[ei]}));
 }
 window.REV={FILMS,DEVS,SRC,OT,eisFor};
