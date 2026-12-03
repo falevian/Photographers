@@ -461,7 +461,7 @@ tr.actual td { color: var(--accent); font-weight: 600; }
       </div>
       <button class="paso" type="button" id="apt-mas" aria-label="Cerrar un tercio el diafragma de la toma" data-aria-es="Cerrar un tercio el diafragma de la toma" data-aria-en="Close the shooting aperture by one third">+</button>
     </div>
-    <p class="nota-enlace" id="enlace-nota" hidden><span data-lang="es">Enlazados, los dos anillos giran a la vez y la exposición no cambia. Suéltalos para disparar a otro diafragma que el de la medición.</span><span data-lang="en">Linked, both rings turn together and the exposure does not change. Unlink them to shoot at a different aperture from the metered one.</span></p>
+    <p class="nota-enlace" id="enlace-nota" hidden><span data-lang="es">Enlazados, los dos anillos giran a la vez y el tiempo medido pasa a su equivalente: cerrar un paso lo dobla. Suéltalos si vas a disparar a otro diafragma que el de la medición.</span><span data-lang="en">Linked, both rings turn together and the metered time moves to its equivalent: closing one stop doubles it. Unlink them to shoot at a different aperture from the metered one.</span></p>
   </section>
 
   <section class="bloque">
@@ -883,8 +883,14 @@ tr.actual td { color: var(--accent); font-weight: 600; }
       }
       if (!anim) { ultimo = 0; anim = requestAnimationFrame(bucle); }
     }
-    function mover(d) {
+    // una rueda que aún sigue a otra se asienta en su destino antes de obedecer a la mano:
+    // si no, el resto de su viaje se contaría otra vez como un giro del usuario
+    function asentar() {
+      if (conducida) { pos = objetivo; vel = 0; pintar(); }
       conducida = false;
+    }
+    function mover(d) {
+      asentar();
       var base = modo === 'muelle' ? objetivo : limitar(Math.round(pos));
       objetivo = limitar(base + d);
       arrancar('muelle');
@@ -896,7 +902,7 @@ tr.actual td { color: var(--accent); font-weight: 600; }
     }
     rueda.addEventListener('pointerdown', function (e) {
       if (e.button !== undefined && e.button !== 0) return;
-      conducida = false;
+      asentar();
       medir();
       if (anim) { cancelAnimationFrame(anim); anim = null; }
       arrastre = { x: e.clientX, y: e.clientY, crudo: pos, movido: 0, id: e.pointerId, horizontal: null };
@@ -944,7 +950,7 @@ tr.actual td { color: var(--accent); font-weight: 600; }
       var d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
       if (!d) return;
       e.preventDefault();
-      conducida = false;
+      asentar();
       medir();
       if (anim) { cancelAnimationFrame(anim); anim = null; }
       modo = 'quieta';
@@ -988,7 +994,7 @@ tr.actual td { color: var(--accent); font-weight: 600; }
     mayor: function (i) { return (K0 + i) % 3 === 0; },
     contenido: function (e, mayor) { return '<span aria-hidden="true">' + grabado(etiqueta(e), mayor ? 1.05 : 0.95) + '</span><i></i>'; },
     texto: function (i) { return etiqueta(ETIQUETAS[i]); },
-    alCambiar: function (i) { estado.k = K0 + i; actualizar(true); }
+    alCambiar: function (i) { estado.k = K0 + i; estado.eq = 0; actualizar(true); }
   });
   function anillo(clave, sufijo, etiquetaAria) {
     var mol = $('mol-' + sufijo);
@@ -1010,6 +1016,12 @@ tr.actual td { color: var(--accent); font-weight: 600; }
             estado[otra] = j;
             (otra === 'apM' ? anilloMedir : anilloDisparo).seguir(j);
           }
+          // y la medición pasa a su equivalente: cerrar un tercio alarga un tercio el tiempo medido.
+          // Lo que no quepa en la escala de tiempos se guarda en eq y se suma al cálculo
+          var total = estado.k + (estado.eq || 0) + (i - antes);
+          var k2 = Math.max(K0, Math.min(K0 + ETIQUETAS.length - 1, total));
+          estado.eq = total - k2;
+          if (k2 !== estado.k) { estado.k = k2; ruedaVelocidad.seguir(k2 - K0); }
         }
         actualizar(true);
       }
@@ -1083,7 +1095,7 @@ tr.actual td { color: var(--accent); font-weight: 600; }
     if (estado.apM == null) estado.apM = J8;
     if (estado.apT == null) estado.apT = J8;
     var dAp = (estado.apT - estado.apM) / 3;
-    var pf = pasosFiltros(), pasos = pf + (estado.extra || 0) + dAp;
+    var pf = pasosFiltros(), pasos = pf + (estado.extra || 0) + dAp + (estado.eq || 0) / 3;
     $('v-diafragma').textContent = dAp === 0 ? LBL('sinCambio') : fraccion(dAp) + ' ' + LBL('pasos');
     var tm = t0 * Math.pow(2, pasos);
     var c = corregir(pel, tm);
