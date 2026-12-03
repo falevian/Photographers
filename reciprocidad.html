@@ -275,7 +275,8 @@ select {
 .ficha[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
 .ficha[aria-pressed="true"] small { color: var(--accent-ink); opacity: 0.85; }
 .nota-enlace { margin: 10px 2px 0; color: var(--muted); font-size: 14px; line-height: 1.4; }
-.nota-enlace[hidden] { display: none; }
+.nota-enlace[hidden], .nota-enlace [hidden] { display: none; }
+.fijar-ref { font: inherit; color: var(--accent); background: none; border: 0; padding: 4px 0; text-decoration: underline; cursor: pointer; }
 .subetq { font: 600 12px/1 var(--f-display); letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); margin-top: 4px; }
 .fila-enlace { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 2px; }
 .enlace {
@@ -461,7 +462,7 @@ tr.actual td { color: var(--accent); font-weight: 600; }
       </div>
       <button class="paso" type="button" id="apt-mas" aria-label="Cerrar un tercio el diafragma de la toma" data-aria-es="Cerrar un tercio el diafragma de la toma" data-aria-en="Close the shooting aperture by one third">+</button>
     </div>
-    <p class="nota-enlace" id="enlace-nota" hidden><span data-lang="es">Enlazados, los dos anillos giran a la vez y el tiempo medido pasa a su equivalente: cerrar un paso lo dobla. Suéltalos si vas a disparar a otro diafragma que el de la medición.</span><span data-lang="en">Linked, both rings turn together and the metered time moves to its equivalent: closing one stop doubles it. Unlink them to shoot at a different aperture from the metered one.</span></p>
+    <p class="nota-enlace" id="enlace-nota" hidden><span id="nota-enl"><span data-lang="es">Enlazados, los dos anillos giran a la vez y cambia el tiempo de exposición; tu medición sin filtros no se toca.</span><span data-lang="en">Linked, both rings turn together and the exposure time changes; your reading without filters is left alone.</span> </span><span id="nota-ref" hidden><span id="nota-ref-txt"></span><button type="button" class="fijar-ref" id="fijar-ref"></button></span></p>
   </section>
 
   <section class="bloque">
@@ -595,7 +596,7 @@ tr.actual td { color: var(--accent); font-weight: 600; }
       revCorto: 'Revelado algo más corto: el contraste sube', revNormal: 'Revelado normal',
       avisoExtra: 'Fuera de los datos del fabricante; haz una prueba',
       avisoIlford: 'Más de 1000 s: Ilford recomienda probar',
-      iniciar: 'Iniciar temporizador · ', grafico: 'Curva de reciprocidad', corregido: 'corregido', medido: 'medido',
+      medidoA: 'Medido a', tomar: ['Tomar f/', ' como medición'], iniciar: 'Iniciar temporizador · ', grafico: 'Curva de reciprocidad', corregido: 'corregido', medido: 'medido',
       thSin: 'Medido', thCon: 'Corregido sin reciprocidad', thExpon: 'Expón',
       sinCambio: 'sin cambio', pasosFiltros: 'pasos de filtros', enlazados: 'Enlazados', sueltos: 'Sueltos',
       alMedir: 'al medir', alDisparar: 'al disparar',
@@ -610,7 +611,7 @@ tr.actual td { color: var(--accent); font-weight: 600; }
       revCorto: 'Somewhat shorter development: contrast rises', revNormal: 'Normal development',
       avisoExtra: "Outside the manufacturer's data; make a test",
       avisoIlford: 'Over 1000 s: Ilford recommends testing',
-      iniciar: 'Start timer · ', grafico: 'Reciprocity curve', corregido: 'corrected', medido: 'metered',
+      medidoA: 'Metered at', tomar: ['Take f/', ' as the reading'], iniciar: 'Start timer · ', grafico: 'Reciprocity curve', corregido: 'corrected', medido: 'metered',
       thSin: 'Metered', thCon: 'Corrected, no reciprocity', thExpon: 'Expose',
       sinCambio: 'no change', pasosFiltros: 'stops of filters', enlazados: 'Linked', sueltos: 'Unlinked',
       alMedir: 'metering at', alDisparar: 'shooting at',
@@ -994,7 +995,7 @@ tr.actual td { color: var(--accent); font-weight: 600; }
     mayor: function (i) { return (K0 + i) % 3 === 0; },
     contenido: function (e, mayor) { return '<span aria-hidden="true">' + grabado(etiqueta(e), mayor ? 1.05 : 0.95) + '</span><i></i>'; },
     texto: function (i) { return etiqueta(ETIQUETAS[i]); },
-    alCambiar: function (i) { estado.k = K0 + i; estado.eq = 0; actualizar(true); }
+    alCambiar: function (i) { estado.k = K0 + i; actualizar(true); }
   });
   function anillo(clave, sufijo, etiquetaAria) {
     var mol = $('mol-' + sufijo);
@@ -1008,20 +1009,19 @@ tr.actual td { color: var(--accent); font-weight: 600; }
       alCambiar: function (i) {
         var antes = estado[clave];
         estado[clave] = i;
-        // enlazados, el otro anillo gira lo mismo y conserva la diferencia que hubiera
+        // apR es el diafragma al que se midió: la condición de control, que solo cambia
+        // la mano en el anillo de medir con los anillos sueltos
         if (estado.enlazados && antes != null) {
+          // enlazados, el otro anillo gira lo mismo; la medición (tiempo y apR) no se toca,
+          // así que el tiempo de exposición cambia con el giro
           var otra = clave === 'apM' ? 'apT' : 'apM';
           var j = Math.max(0, Math.min(DIAFRAGMAS.length - 1, estado[otra] + (i - antes)));
           if (j !== estado[otra]) {
             estado[otra] = j;
             (otra === 'apM' ? anilloMedir : anilloDisparo).seguir(j);
           }
-          // y la medición pasa a su equivalente: cerrar un tercio alarga un tercio el tiempo medido.
-          // Lo que no quepa en la escala de tiempos se guarda en eq y se suma al cálculo
-          var total = estado.k + (estado.eq || 0) + (i - antes);
-          var k2 = Math.max(K0, Math.min(K0 + ETIQUETAS.length - 1, total));
-          estado.eq = total - k2;
-          if (k2 !== estado.k) { estado.k = k2; ruedaVelocidad.seguir(k2 - K0); }
+        } else if (clave === 'apM') {
+          estado.apR = i;
         }
         actualizar(true);
       }
@@ -1030,11 +1030,24 @@ tr.actual td { color: var(--accent); font-weight: 600; }
   var anilloMedir = anillo('apM', 'apm', 'alMedir');
   var anilloDisparo = anillo('apT', 'apt', 'alDisparar');
   if (estado.enlazados == null) estado.enlazados = false;
+  if (estado.apR == null) estado.apR = estado.apM;
+  delete estado.eq;
+  function pintarNota() {
+    var fuera = estado.apR !== estado.apM;
+    $('enlace-nota').hidden = !estado.enlazados && !fuera;
+    $('nota-enl').hidden = !estado.enlazados;
+    $('nota-ref').hidden = !fuera;
+    if (fuera) {
+      $('nota-ref-txt').textContent = LBL('medidoA') + ' f/' + etiqueta(DIAFRAGMAS[estado.apR]) + '. ';
+      $('fijar-ref').textContent = LBL('tomar')[0] + etiqueta(DIAFRAGMAS[estado.apM]) + LBL('tomar')[1];
+    }
+  }
+  $('fijar-ref').addEventListener('click', function () { estado.apR = estado.apM; actualizar(true); });
   function pintarEnlace() {
     var b = $('enlace');
     b.setAttribute('aria-checked', estado.enlazados ? 'true' : 'false');
     $('enlace-txt').textContent = LBL(estado.enlazados ? 'enlazados' : 'sueltos');
-    $('enlace-nota').hidden = !estado.enlazados;
+    pintarNota();
   }
   $('enlace').addEventListener('click', function () {
     estado.enlazados = !estado.enlazados;
@@ -1094,8 +1107,10 @@ tr.actual td { color: var(--accent); font-weight: 600; }
     var t0 = Math.pow(2, estado.k / 3);
     if (estado.apM == null) estado.apM = J8;
     if (estado.apT == null) estado.apT = J8;
-    var dAp = (estado.apT - estado.apM) / 3;
-    var pf = pasosFiltros(), pasos = pf + (estado.extra || 0) + dAp + (estado.eq || 0) / 3;
+    if (estado.apR == null) estado.apR = estado.apM;
+    var dAp = (estado.apT - estado.apR) / 3;
+    pintarNota();
+    var pf = pasosFiltros(), pasos = pf + (estado.extra || 0) + dAp;
     $('v-diafragma').textContent = dAp === 0 ? LBL('sinCambio') : fraccion(dAp) + ' ' + LBL('pasos');
     var tm = t0 * Math.pow(2, pasos);
     var c = corregir(pel, tm);
@@ -1109,7 +1124,7 @@ tr.actual td { color: var(--accent); font-weight: 600; }
     var pfx = pf + (estado.extra || 0);
     $('cadena').innerHTML =
       '<span><b>' + etiqueta(ETIQUETAS[idx]) + '</b></span>' +
-      (dAp !== 0 ? '<span class="op">·</span><span>f/' + etiqueta(DIAFRAGMAS[estado.apM]) + ' → <b>f/' + etiqueta(DIAFRAGMAS[estado.apT]) + '</b> (' + fraccion(dAp) + ')</span>' : '') +
+      (dAp !== 0 ? '<span class="op">·</span><span>f/' + etiqueta(DIAFRAGMAS[estado.apR]) + ' → <b>f/' + etiqueta(DIAFRAGMAS[estado.apT]) + '</b> (' + fraccion(dAp) + ')</span>' : '') +
       (pfx ? '<span class="op">+</span><span><b>' + coma(pfx, pfx % 1 ? 1 : 0) + '</b> ' + LBL('pasosFiltros') + '</span>' : '') +
       '<span class="op">=</span><span><b>' + texto(tm) + '</b></span>' +
       (rec > 0.05 ? '<span class="op">→</span><span>' + LBL('reciprocidad') + ' <b>+' + coma(rec, 1) + '</b></span>' : '');
