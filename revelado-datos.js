@@ -34,7 +34,7 @@ const SRC={
  KT:{es:'Kodak F-4017, Tri-X (oct 2021)',en:'Kodak F-4017, Tri-X (Oct 2021)',a:'kodak'},
  KM:{es:'Kodak F-4016, T-Max (oct 2007)',en:'Kodak F-4016, T-Max (Oct 2007)',a:'kodak'},
  KY:{es:'Kodak F-4043, T-Max 400 (oct 2007)',en:'Kodak F-4043, T-Max 400 (Oct 2007)',a:'kodak'},
- KX:{es:'Kodak J-109, XTOL (mar 2008)',en:'Kodak J-109, XTOL (Mar 2008)',a:'kodak'},
+ KX:{es:'Kodak J-109, XTOL',en:'Kodak J-109, XTOL',a:'kodak'},
  BE:{es:'Bellini, hoja de Eco Film (2021)',en:'Bellini, Eco Film data sheet (2021)',a:'bellini'},
  AG:{es:'Agfa, folleto de Rodinal (γ 0,65)',en:'Agfa Rodinal leaflet (γ 0.65)',a:'agfa'},
  JC:{es:'JCH, nota de lanzamiento (2016), sin temperatura ni agitación',en:'JCH launch note (2016), no temperature or agitation given',a:'ilford',soft:1},
