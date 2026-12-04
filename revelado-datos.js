@@ -82,11 +82,29 @@ const OT={
  }
 };
 /* Lista de EI con sus fuentes para un revelador distinto de HC-110: [{ei, refs:[{src, s, a, tt:{dil:min}}]}] */
+/* Kodak J-109 (febrero de 2018), tabla 2: películas en rollo en tubo rotatorio, revelador fresco, a 20 °C.
+   Mismo formato que OT: stock/1+1. Las filas de Ilford son de 35 mm. */
+const ROT={
+ xtol:{
+  trix:[[400,'7/9'],[800,'7/9'],[1600,'9.75/13.25'],[3200,'11.5/15.5']],
+  tx320:[[320,'7.75/11.25'],[640,'7.75/11.25'],[1250,'12/15.75']],
+  tmx:[[50,'6.75/9'],[100,'7.25/9.75'],[200,'8/10.5'],[400,'9.5/12.25'],[800,'10.5/13.25']],
+  tmy:[[400,'6.5/9.25'],[800,'6.5/9.25'],[1600,'8.5/12.25'],[3200,'9.75/13.75']],
+  panf:[[25,'4.75/5'],[50,'5.5/5.75'],[100,'6.5/6.5'],[200,'7.5/7.5'],[400,'8.75/8.5']],
+  fp4:[[64,'5.25/6.25'],[125,'6/7.25'],[250,'7.5/8.25'],[500,'9/9.75'],[1000,'11/11.25']],
+  hp5:[[200,'5/7.5'],[400,'6.25/9'],[800,'7.5/10.5'],[1600,'9.5/12.5'],[3200,'11.5/15']],
+  d100:[[50,'5/6.75'],[100,'6/7.75'],[200,'7.5/8.75'],[400,'9/11'],[800,'11.5/13.5']],
+  d400:[[200,'5.25/7'],[400,'6.25/8'],[800,'7/9'],[1600,'8/11'],[3200,'9.25/13.5']]
+ }
+};
+function rotFor(dev,filmId,ei){
+ const r=((ROT[dev]||{})[filmId]||[]).find(x=>x[0]==ei);if(!r)return null;
+ const ids=DEVS[dev].dils.map(d=>d[0]),tt={};r[1].split('/').forEach((v,i)=>{if(v!=='-'&&ids[i])tt[ids[i]]=+v});return tt}
 function eisFor(dev,filmId){
  const rows=(OT[dev]||{})[filmId]||[],dl=DEVS[dev].dils,by={};
  for(const [ei,src,ts] of rows){const tt={};ts.split('/').forEach((x,i)=>{if(x!=='-')tt[dl[i][0]]=+x});
   (by[ei]=by[ei]||[]).push({src,s:SRC[src].es,a:SRC[src].a,tt})}
  return Object.keys(by).map(Number).sort((a,b)=>a-b).map(ei=>({ei,refs:by[ei]}));
 }
-window.REV={FILMS,DEVS,SRC,OT,eisFor};
+window.REV={FILMS,DEVS,SRC,OT,ROT,eisFor,rotFor};
 })();
