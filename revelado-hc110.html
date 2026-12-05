@@ -207,16 +207,17 @@ a{color:inherit;text-underline-offset:3px}
 <p class="hint" style="margin-top:10px">Paro y fijador con el mismo volumen que el revelador. Lavado por el método Ilford de tres llenados.</p>
 </div>
 <div>
-<h2>Criterio</h2>
+<h2 id="critH">Criterio</h2>
 <div class="row2">
- <div class="f"><label for="cmin">HC-110: mínimo propio de jarabe por rollo (ml)</label><input type="number" id="cmin" step="0.5" min="2" max="20"></div>
- <div class="f"><label for="rmin">Rodinal: mínimo de concentrado por rollo (ml)</label><input type="number" id="rmin" step="0.5" min="2" max="20"><span class="hint">Criterio propio: la hoja de Agfa leída no da un mínimo.</span></div>
+ <div class="f" id="fCmin"><label for="cmin">HC-110: mínimo propio de jarabe por rollo (ml)</label><input type="number" id="cmin" step="0.5" min="2" max="20"></div>
+ <div class="f" id="fRmin"><label for="rmin">Rodinal: mínimo de concentrado por rollo (ml)</label><input type="number" id="rmin" step="0.5" min="2" max="20"><span class="hint">Criterio propio: la hoja de Agfa leída no da un mínimo.</span></div>
+ <div class="f" id="fFix" hidden><span class="lab" id="fixL"></span><p class="hint" id="fixT" style="margin:6px 0 0"></p></div>
  <div class="f"><label for="marg">Margen preferido (×)</label><input type="number" id="marg" step="0.05" min="1" max="2"><span class="hint">El automático intenta llenar el tanque hasta tener este margen.</span></div>
  <div class="f"><label for="tmin">Tiempo mínimo (min)</label><input type="number" id="tmin" step="0.5" min="4" max="20"></div>
  <div class="f"><label for="tmax">Tiempo máximo (min)</label><input type="number" id="tmax" step="0.5" min="5" max="30"></div>
 </div>
-<label class="chk"><input type="checkbox" id="kodak"> Exigir además la capacidad de Kodak en tanque (6,3 ml por rollo de A a D, 6,9 en E y más diluidas)</label>
-<p class="lab" style="margin:14px 0 2px">Diluciones de HC-110 que puede elegir el modo automático</p>
+<label class="chk" id="fKodak"><input type="checkbox" id="kodak"> Exigir además la capacidad de Kodak en tanque (6,3 ml por rollo de A a D, 6,9 en E y más diluidas)</label>
+<p class="lab" id="dilsOnL" style="margin:14px 0 2px">Diluciones de HC-110 que puede elegir el modo automático</p>
 <div class="chks" id="dilsOn"></div>
 <details>
 <summary>Más ajustes: tanques, avisos y proceso</summary>
@@ -482,6 +483,10 @@ function syncInputs(){
  const tk=TANKS[S.tank],cap=S.fmt==='35'?tk.c35:tk.c120;if(S.rolls>cap)S.rolls=cap;if(S.rolls<1)S.rolls=1;
  $('rolls').value=S.rolls;$('rolls').max=cap;$('temp').value=S.temp;$('pers').value=S.pers[pKey(f)]||0;
  if(S.ag!=='src'&&S.ag!=='custom'&&!AGS[S.ag])S.ag='src';
+ {const hc=HC(),d=S.dev;$('critH').textContent='Criterio para '+DV().short;
+  $('fCmin').hidden=!hc;$('fKodak').hidden=!hc;$('dilsOnL').hidden=!hc;$('dilsOn').hidden=!hc;$('fRmin').hidden=hc||d!=='rod';
+  const fx=!hc&&d!=='rod';$('fFix').hidden=!fx;
+  if(fx){$('fixL').textContent=`${DV().short}: mínimo de stock por rollo`;$('fixT').textContent=d==='xtol'?'100 ml, el que pide Kodak (J-109). Es dato del fabricante y no se cambia aquí.':'118 ml, el mínimo que admite Kodak (J-78), con un 10 % más de tiempo por debajo de 236 ml en 1+1. Es dato del fabricante y no se cambia aquí.'}}
  $('ag').value=S.ag;$('agCustom').hidden=S.ag!=='custom'||!!S.ago;$('proc').value=S.ago?'1':'0';$('ag').disabled=!!S.ago;
  $('procHint').textContent=S.ago?`Rotación horizontal: Vintage Visual recomienda como mínimo ${AGOV[S.tank]} ml en el tanque de ${S.tank}, sea cual sea el número de rollos. La herramienta sube el volumen si el revelador pide más.`:'';
  for(const k of ['i0','n0','P','d','n'])$('c'+k).value=S.cust[k];
