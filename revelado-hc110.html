@@ -406,6 +406,8 @@ function compute(){
   if(!r){r=cand.find(r=>inWin(r.t)&&r.okC);mode='mínimo'}
   /* con el AGO el volumen tiene tope: antes que el tiempo ideal, una dilución que dé revelador suficiente y no baje de 5 min */
   if(!r&&ago){const dist=r=>r.t<c.tmin*60?c.tmin*60-r.t:r.t>c.tmax*60?r.t-c.tmax*60:0;r=cand.filter(r=>r.okC&&r.t>=300).sort((a,b)=>dist(a)-dist(b)||b.d.k-a.d.k)[0];mode='mínimo'}
+  /* y si ninguna llega, la que deja más revelador por rollo sin bajar de 5 min */
+  if(!r&&ago){r=cand.filter(r=>r.t>=300).sort((a,b)=>a.d.k-b.d.k)[0];mode='tiempo'}
   if(!r){r=cand.filter(r=>inWin(r.t)).sort((a,b)=>a.d.k-b.d.k)[0];mode='tiempo'}
   if(!r){const dist=r=>r.t<c.tmin*60?c.tmin*60-r.t:r.t-c.tmax*60;r=(cand.length?cand:rows.filter(r=>r.has)).slice().sort((a,b)=>dist(a)-dist(b))[0];mode='fuera'}
   pick={...r};
@@ -424,8 +426,10 @@ function compute(){
   if(!rotT&&!hc&&S.dev==='xtol'&&rf.src==='KX')W.push(['i','Kodak no da tiempo de tubo rotatorio para esta combinación (J-109, tabla 2): se aplica el 15 % general del AGO.']);
   if(rotT&&t<240)W.push(['w','Kodak avisa de que en tubo rotatorio los tiempos de menos de 4 minutos pueden dar un revelado desigual.']);
   if(pick.v>vmin&&fixV==null&&pick.fits)W.push(['i',`El AGO pide ${vmin} ml para el tanque de ${S.tank}, pero con ${n} rollo${n>1?'s':''} en ${dlab(pick.d)} eso deja ${nf(vmin/(1+pick.d.k)/n,hc?1:0)} ml de ${CN} por rollo, por debajo de ${minTxt(pick.d)}. Subo a ${pick.v} ml, lo justo para cumplirlo (máximo del tanque tumbado: ${vmax} ml).`]);
-  if(!pick.fits){const mr=Math.floor(vmax/((1+pick.d.k)*pick.need)+1e-6),alt=rows.filter(r=>r.has&&r.fits&&r.d.id!==pick.d.id).sort((a,b)=>b.d.k-a.d.k)[0];
-   W.push(['w',`Tumbado en el AGO, el tanque de ${S.tank} admite ${vmax} ml sin derramar, y ${n} rollo${n>1?'s':''} en ${dlab(pick.d)} piden ${Math.ceil(pick.need*n*(1+pick.d.k))} ml para cumplir ${minTxt(pick.d)}. Con ${vmax} ml, ${dlab(pick.d)} da para ${mr===0?'ningún rollo':mr===1?'1 rollo':mr+' rollos'}${alt?`; para ${n} rollos usa ${dlab(alt.d)}`:`; ninguna dilución llega para ${n} rollos: reparte en dos tandas`}.`])}
+  if(!pick.fits){const can=m=>rows.filter(r=>r.ok&&r.t>=300&&Math.max(vmin,r.need*m*(1+r.d.k))<=vmax+1e-6).sort((a,b)=>b.d.k-a.d.k)[0];
+   const alt=can(n);let m=n-1,best=null;if(!alt)for(;m>=1;m--){best=can(m);if(best)break}
+   const vOf=(r,m)=>Math.min(vmax,Math.ceil(Math.max(vmin,r.need*m*(1+r.d.k))/10-1e-9)*10);
+   W.push(['w',`Tumbado en el AGO, el tanque de ${S.tank} admite ${vmax} ml, y ${n} rollo${n>1?'s':''} en ${dlab(pick.d)} piden ${Math.ceil(pick.need*n*(1+pick.d.k))} ml para cumplir ${minTxt(pick.d)}. `+(alt?`Para ${n} rollos sirve ${dlab(alt.d)}: ${vOf(alt,n)} ml, ${fmt(r5(alt.t))}.`:best?`Con ${DV().short} no hay dilución que dé revelador suficiente a ${n} rollos en ${vmax} ml con al menos 5 minutos de revelado. Lo máximo ${m>1?'son':'es'} ${m} rollo${m>1?'s':''}: ${dlab(best.d)}, ${vOf(best,m)} ml, ${fmt(r5(best.t))}. Para ${n} rollos, hazlo en dos tandas o usa otro revelador.`:`Con ${DV().short} no sale ninguna combinación en este tanque con al menos 5 minutos de revelado; usa otro revelador.`)])}
  }
  if(pick.v<vmin)W.push(['w',ago?`${pick.v} ml quedan por debajo de los ${vmin} ml que Vintage Visual recomienda como mínimo para el tanque de ${S.tank} en el AGO.`:`${pick.v} ml no cubren ${n} espiral${n>1?'es':''}: hacen falta ${vmin} ml.`]);
  if(pick.v>vmax)W.push(['w',`${pick.v} ml superan la capacidad aproximada del tanque (${vmax} ml).`]);
