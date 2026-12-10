@@ -42,6 +42,8 @@ def integra(src,dest):
         s=s.replace(a,'<p><a href="./">Todas las fichas del paseo</a></p>\n'+a); hechos.append("pie enlaza a la portada")
     else: ya.append("enlace del pie")
     io.open(dest,"w",encoding="utf-8").write(s)
+    # manifiesto y botón «Instalar en el móvil»
+    import instalable; instalable.main([os.path.relpath(os.path.abspath(dest),instalable.RAIZ)])
     print("%s · %d KB\n  aplicado: %s%s"%(dest,len(s.encode())//1024,"; ".join(hechos) or "nada",
           "\n  ya venía: "+"; ".join(ya) if ya else ""))
     return len(s.encode())//1024
