@@ -290,6 +290,8 @@ html[lang="en"] [data-lang="es"]{{display:none!important}}
 </html>
 '''
     io.open(spec["out"],"w",encoding="utf-8").write(out)
+    # manifiesto y botón «Instalar en el móvil»
+    import instalable; instalable.main([os.path.relpath(os.path.abspath(spec["out"]),instalable.RAIZ)])
     ids=[i for i,c in collections.Counter(re.findall(r'\sid="([^"\$]+)"',out)).items() if c>1]
     print(spec["out"],"·",round(len(out.encode())/1024),"KB · es/en",out.count('data-lang="es"'),out.count('data-lang="en"'),"· ids dup:",ids)
 
