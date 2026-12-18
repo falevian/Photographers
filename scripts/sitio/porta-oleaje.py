@@ -44,6 +44,9 @@ s=rep(s,"es:{fog_link:'Niebla',","es:{portada:'Portada',fog_link:'Niebla',")
 s=rep(s,"en:{fog_link:'Fog',","en:{portada:'Home',fog_link:'Fog',")
 s=rep(s,"$('#manual-link').href='manual_oleaje.html?lang='+LANG;","$('#manual-link').href='manual-oleaje.html?lang='+LANG; $('#portada-link').href='index.html?lang='+LANG;")
 s=rep(s,LEE,LEE2); s=rep(s,PON,PON2)
+# cambio propio: de noche la barra es gris, no roja
+for a,b in [('  .hour.night{background:#e9eef2;border-radius:3px}\n', '  .hour.night{background:#e9eef2;border-radius:3px}\n  .hour.night .bar span.a,.hour.night .bar span.m,.hour.night .bar span.b{background:#9fb0bb}\n'), ('Fondo gris: sin luz. Hora en rojo', 'Barra y fondo grises: sin luz. Hora en rojo'), ('Grey background: no light. Red hour', 'Grey bar and background: no light. Red hour')]:
+    if b not in s: s=rep(s,a,b)
 # corrección propia: partición de mar de fondo vacía = dato ausente (quitar si la versión nueva ya la trae)
 if 'r.swH===0' not in s: s=rep(s,'      if(r.hs==null) continue;\n','      if(r.hs==null) continue;\n      /* partición de mar de fondo vacía (altura y periodo a cero) con mar apreciable: es un dato ausente, no un mar sin fondo; se usa el oleaje total, como con ECMWF WAM */\n      if(r.swH===0&&!r.swT&&r.hs>=0.5){r.swH=null;r.swDir=null;r.swT=null;r.swTp=null;}\n')
 io.open(R+'/oleaje.html','w',encoding='utf-8').write(s)
@@ -53,6 +56,8 @@ m=rep(m,'<title>Manual · Oleaje para fotografía</title>',cabeza('manual-oleaje
 m=rep(m,'<a href="oleaje.html" id="back">← Herramienta</a><a href="manual.html" id="fogman">','<a href="index.html" id="home">Portada</a><a href="oleaje.html" id="back">← Herramienta</a><a href="manual-niebla.html" id="fogman">')
 m=rep(m,"f.href='manual.html?lang='+lang;","f.href='manual-niebla.html?lang='+lang;\n    const h=document.getElementById('home'); h.textContent=lang==='en'?'Home':'Portada'; h.href='index.html?lang='+lang;")
 for a,b in (('ECMWF WAM no publica la partición del mar de fondo y se usa el oleaje total.', 'ECMWF WAM no publica la partición del mar de fondo y se usa el oleaje total. Lo mismo se hace cuando un modelo devuelve la partición vacía (altura y periodo a cero) con un mar total de medio metro o más, como ocurre a veces con GFS‑Wave en temporales: es un dato ausente, no un mar sin fondo.'),('ECMWF WAM does not publish the swell partition and total waves are used.', 'ECMWF WAM does not publish the swell partition and total waves are used. The same applies when a model returns an empty partition (zero height and period) with total waves of half a metre or more, as GFS‑Wave sometimes does in storms: it is missing data, not a sea without swell.')):
+    if b not in m: m=rep(m,a,b)
+for a,b in [('Fondo gris sin luz. La hora aparece en rojo', 'Barra y fondo grises sin luz, para que el rojo no se confunda con el peligro. La hora aparece en rojo'), ('Grey background without light. The hour shows red', 'Grey bar and background without light, so red is not mistaken for danger. The hour shows red')]:
     if b not in m: m=rep(m,a,b)
 m=rep(m,LEE,LEE2); m=rep(m,PON.replace(';',';',1),PON2)
 io.open(R+'/manual-oleaje.html','w',encoding='utf-8').write(m)
