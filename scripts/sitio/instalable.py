@@ -4,7 +4,8 @@
 
 Por cada página (las de la raíz y las de paseos/, salvo las que solo redirigen):
   - escribe manifests/<página>.webmanifest, con su nombre, su color y sus iconos, de modo
-    que cada herramienta se instala como una app propia que arranca en esa página;
+    que cada herramienta se instala como una app propia que arranca en esa página el ámbito
+    de cada app es solo su página (ver ambito());
   - añade a la cabecera <link rel="manifest"> y, antes de </body>, la carga de instalar.js,
     que es quien pinta el botón.
 
@@ -108,6 +109,20 @@ def iconos(clave, svg, rehacer):
     return True
 
 
+def ambito(pag):
+    """Qué páginas pertenecen a la app instalada. Cada herramienta, solo la suya: si todas
+    compartieran la raíz, el navegador daría cualquier página por parte de la primera app
+    instalada y la abriría dentro de ella, con su nombre. La portada sí abarca todo el sitio
+    (es la app del laboratorio entero) y la de paseos, su sección; ante dos ámbitos que
+    encajan, el navegador se queda con el más largo, así que cada herramienta instalada
+    conserva su página."""
+    if pag == "index.html":
+        return "../"
+    if pag == "paseos/index.html":
+        return "../paseos/"
+    return "../" + pag
+
+
 def pagina(pag, svgs, rehacer=False, hechas=None):
     """Manifiesto y enlaces de una página. Devuelve una línea de aviso o None."""
     s = lee(pag)
@@ -126,7 +141,7 @@ def pagina(pag, svgs, rehacer=False, hechas=None):
     slug = pag[:-5].replace("/", "-")
     man = {
         "name": nombre, "short_name": corto, "lang": lang,
-        "id": "../" + pag, "start_url": "../" + pag, "scope": "../",
+        "id": "../" + pag, "start_url": "../" + pag, "scope": ambito(pag),
         "display": "standalone", "background_color": color, "theme_color": color,
         "icons": [
             {"src": "../icons/%s-192.png" % clave, "sizes": "192x192", "type": "image/png"},
