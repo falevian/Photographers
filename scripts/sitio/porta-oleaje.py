@@ -49,6 +49,9 @@ for a,b in [('  .hour.night{background:#e9eef2;border-radius:3px}\n', '  .hour.n
     if b not in s: s=rep(s,a,b)
 # corrección propia: partición de mar de fondo vacía = dato ausente (quitar si la versión nueva ya la trae)
 if 'r.swH===0' not in s: s=rep(s,'      if(r.hs==null) continue;\n','      if(r.hs==null) continue;\n      /* partición de mar de fondo vacía (altura y periodo a cero) con mar apreciable: es un dato ausente, no un mar sin fondo; se usa el oleaje total, como con ECMWF WAM */\n      if(r.swH===0&&!r.swT&&r.hs>=0.5){r.swH=null;r.swDir=null;r.swT=null;r.swTp=null;}\n')
+# corrección propia: celda de tierra (altura y periodo totales a cero) = modelo sin datos en ese punto
+for a,b in [('      if(r.hs==null) continue;\n', '      /* altura total y periodo a cero: la celda del modelo es tierra; es un punto sin datos, no un mar plano */\n      if(r.hs==null||(r.hs===0&&!r.tp)) continue;\n'), ("if(rows.length) per[sel[k].id]=rows; else setSt(sel[k].id,t('error'),'ko');", "if(rows.length) per[sel[k].id]=rows; else setSt(sel[k].id,t('nodata'),'ko');"), ("nowave:'Sin datos de oleaje en este punto", "nodata:'sin datos aquí',nowave:'Sin datos de oleaje en este punto"), ("nowave:'No wave data at this point", "nodata:'no data here',nowave:'No wave data at this point")]:
+    if b not in s: s=rep(s,a,b)
 io.open(R+'/oleaje.html','w',encoding='utf-8').write(s)
 
 m=lee(D+'/manual_oleaje.html')
@@ -58,6 +61,8 @@ m=rep(m,"f.href='manual.html?lang='+lang;","f.href='manual-niebla.html?lang='+la
 for a,b in (('ECMWF WAM no publica la partición del mar de fondo y se usa el oleaje total.', 'ECMWF WAM no publica la partición del mar de fondo y se usa el oleaje total. Lo mismo se hace cuando un modelo devuelve la partición vacía (altura y periodo a cero) con un mar total de medio metro o más, como ocurre a veces con GFS‑Wave en temporales: es un dato ausente, no un mar sin fondo.'),('ECMWF WAM does not publish the swell partition and total waves are used.', 'ECMWF WAM does not publish the swell partition and total waves are used. The same applies when a model returns an empty partition (zero height and period) with total waves of half a metre or more, as GFS‑Wave sometimes does in storms: it is missing data, not a sea without swell.')):
     if b not in m: m=rep(m,a,b)
 for a,b in [('Fondo gris sin luz. La hora aparece en rojo', 'Barra y fondo grises sin luz, para que el rojo no se confunda con el peligro. La hora aparece en rojo'), ('Grey background without light. The hour shows red', 'Grey bar and background without light, so red is not mistaken for danger. The hour shows red')]:
+    if b not in m: m=rep(m,a,b)
+for a,b in [('es un dato ausente, no un mar sin fondo.', 'es un dato ausente, no un mar sin fondo. Y si un modelo da altura total y periodo a cero en un punto, su celda es tierra: ese modelo queda fuera de la fusión con la marca «sin datos aquí», en lugar de contar como mar plano. Pasa con los modelos de malla gruesa, como GFS‑Wave, dentro de rías y bahías.'), ('it is missing data, not a sea without swell.', 'it is missing data, not a sea without swell. And if a model gives zero total height and period at a point, its cell is land: that model is left out of the fusion and marked “no data here”, instead of counting as a flat sea. It happens with coarse‑grid models such as GFS‑Wave inside rias and bays.')]:
     if b not in m: m=rep(m,a,b)
 m=rep(m,LEE,LEE2); m=rep(m,PON.replace(';',';',1),PON2)
 io.open(R+'/manual-oleaje.html','w',encoding='utf-8').write(m)
