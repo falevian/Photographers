@@ -1,0 +1,54 @@
+#!/usr/bin/env python3
+"""Integra una versión nueva de la herramienta de oleaje tal cual la exporta el autor.
+
+Uso: python3 -I scripts/sitio/porta-oleaje.py <carpeta con oleaje.html y manual_oleaje.html> <raíz del repo>
+Después: python3 scripts/sitio/instalable.py y python3 scripts/sitio/pesos.py.
+Pone la cabecera del laboratorio, el enlace a la portada, los nombres de página del sitio
+y la clave de idioma compartida (pn-lang). Falla si el archivo ya no trae el texto que espera.
+"""
+import io,sys
+D,R=sys.argv[1],sys.argv[2]
+def lee(p): return io.open(p,encoding='utf-8').read()
+def rep(s,a,b,n=1):
+    assert s.count(a)==n,(a[:60],s.count(a)); return s.replace(a,b)
+def cabeza(pag,tit,desc,corto):
+    return f'''<link rel="apple-touch-icon" href="icons/oleaje-180.png">
+<meta name="theme-color" content="#dfe8ee">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="{corto}">
+<title>{tit}</title>
+<meta name="author" content="Rafael Vida">
+<meta name="description" content="{desc}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Photographers">
+<meta property="og:title" content="{tit}">
+<meta property="og:description" content="{desc}">
+<meta property="og:url" content="https://lab.rafaelvida.com/{pag}">
+<link rel="canonical" href="https://lab.rafaelvida.com/{pag}">
+<meta property="og:image" content="https://lab.rafaelvida.com/og/portada.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="es_ES">
+<meta property="og:locale:alternate" content="en_GB">
+<meta name="twitter:card" content="summary_large_image">'''
+LEE="localStorage.getItem('niebla_lang')"; LEE2="localStorage.getItem('pn-lang')||localStorage.getItem('niebla_lang')"
+PON="localStorage.setItem('niebla_lang',l);"; PON2="localStorage.setItem('pn-lang',l);localStorage.setItem('niebla_lang',l);"
+
+s=lee(D+'/oleaje.html')
+s=rep(s,'<title>Oleaje para fotografía</title>',cabeza('oleaje.html','Oleaje para fotografía','Herramienta de predicción de oleaje para fotografiar acantilados: índice horario con energía del mar de fondo, periodo, dirección, marea, viento y luz, y fusión bayesiana de cinco modelos de olas sobre datos de Open-Meteo, con registro local de salidas.','Oleaje'))
+s=rep(s,'<div class="topbar"><a href="niebla.html"','<div class="topbar"><a href="index.html" id="portada-link" data-i18n="portada">Portada</a><a href="niebla.html"')
+s=rep(s,'href="manual_oleaje.html"','href="manual-oleaje.html"')
+s=rep(s,"es:{fog_link:'Niebla',","es:{portada:'Portada',fog_link:'Niebla',")
+s=rep(s,"en:{fog_link:'Fog',","en:{portada:'Home',fog_link:'Fog',")
+s=rep(s,"$('#manual-link').href='manual_oleaje.html?lang='+LANG;","$('#manual-link').href='manual-oleaje.html?lang='+LANG; $('#portada-link').href='index.html?lang='+LANG;")
+s=rep(s,LEE,LEE2); s=rep(s,PON,PON2)
+io.open(R+'/oleaje.html','w',encoding='utf-8').write(s)
+
+m=lee(D+'/manual_oleaje.html')
+m=rep(m,'<title>Manual · Oleaje para fotografía</title>',cabeza('manual-oleaje.html','Manual · Oleaje para fotografía','Manual del índice de oleaje para fotografía: seguridad, los términos del índice y sus pesos por objetivo, la fusión bayesiana de cinco modelos de olas, el registro de salidas y los límites declarados.','Manual oleaje'))
+m=rep(m,'<a href="oleaje.html" id="back">← Herramienta</a><a href="manual.html" id="fogman">','<a href="index.html" id="home">Portada</a><a href="oleaje.html" id="back">← Herramienta</a><a href="manual-niebla.html" id="fogman">')
+m=rep(m,"f.href='manual.html?lang='+lang;","f.href='manual-niebla.html?lang='+lang;\n    const h=document.getElementById('home'); h.textContent=lang==='en'?'Home':'Portada'; h.href='index.html?lang='+lang;")
+m=rep(m,LEE,LEE2); m=rep(m,PON.replace(';',';',1),PON2)
+io.open(R+'/manual-oleaje.html','w',encoding='utf-8').write(m)
