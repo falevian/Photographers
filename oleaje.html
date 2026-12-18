@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%23102a3a'/><path d='M3 20c4-6 7-6 11 0s7 6 11 0 5-4 5-4v10H3z' fill='%234fa3c7'/><path d='M3 24c4-5 7-5 11 0s7 5 11 0 5-3 5-3v8H3z' fill='%23e6eef3' opacity='.85'/></svg>">
+<link rel="apple-touch-icon" href="icons/oleaje-180.png">
+<link rel="manifest" href="manifests/oleaje.webmanifest">
+<meta name="theme-color" content="#dfe8ee">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Oleaje">
+<title>Oleaje para fotografía</title>
+<meta name="author" content="Rafael Vida">
+<meta name="description" content="Herramienta de predicción de oleaje para fotografiar acantilados: índice horario con energía del mar de fondo, periodo, dirección, marea, viento y luz, y fusión bayesiana de cinco modelos de olas sobre datos de Open-Meteo, con registro local de salidas.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Photographers">
+<meta property="og:title" content="Oleaje para fotografía">
+<meta property="og:description" content="Herramienta de predicción de oleaje para fotografiar acantilados: índice horario con energía del mar de fondo, periodo, dirección, marea, viento y luz, y fusión bayesiana de cinco modelos de olas sobre datos de Open-Meteo, con registro local de salidas.">
+<meta property="og:url" content="https://lab.rafaelvida.com/oleaje.html">
+<link rel="canonical" href="https://lab.rafaelvida.com/oleaje.html">
+<meta property="og:image" content="https://lab.rafaelvida.com/og/portada.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="es_ES">
+<meta property="og:locale:alternate" content="en_GB">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#dfe8ee;--paper:#eef3f6;--ink:#102a3a;--ink2:#4f6775;--line:#b9c9d3;--sea:#4fa3c7;--warn:#c48a2a;--bad:#b4433a;--ok:#2f7fa3;--good:#3f8f6a;
+    --mono:"IBM Plex Mono",ui-monospace,monospace;--sans:"Space Grotesk",system-ui,sans-serif}
+  *{box-sizing:border-box}
+  body{margin:0;background:linear-gradient(180deg,#d3dfe7,var(--bg) 40%,#e8eff3);color:var(--ink);font-family:var(--sans);line-height:1.45}
+  header,main{max-width:1150px;margin:0 auto;padding:0 24px}
+  header{padding-top:24px;padding-bottom:8px}
+  .topbar{display:flex;justify-content:flex-end;align-items:center;gap:14px;font-size:13px;flex-wrap:wrap}
+  .topbar a{color:var(--ink2)}
+  .lang{display:inline-flex;border:1px solid var(--ink);border-radius:5px;overflow:hidden;font-family:var(--mono);font-size:12px}
+  .lang button{border:none;border-radius:0;padding:5px 10px;background:transparent;color:var(--ink)}
+  .lang button.on{background:var(--ink);color:#fff}
+  h1{font-size:clamp(26px,4vw,40px);font-weight:700;letter-spacing:-.02em;margin:6px 0 4px}
+  .sub{color:var(--ink2);font-size:15px;margin:0}
+  main{padding-bottom:48px}
+  .panel{background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:14px 16px}
+  .controls{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin:18px 0 14px}
+  label{font-size:12px;color:var(--ink2);display:block;margin-bottom:3px;text-transform:uppercase;letter-spacing:.06em}
+  input[type=number],select,input[type=date]{font-family:var(--mono);font-size:14px;padding:7px 9px;border:1px solid var(--line);border-radius:5px;background:#fff;color:var(--ink);width:130px}
+  select{width:auto}
+  button{font-family:var(--sans);font-size:14px;font-weight:500;padding:8px 14px;border-radius:5px;border:1px solid var(--ink);background:var(--ink);color:#fff;cursor:pointer}
+  button.ghost{background:transparent;color:var(--ink)}
+  button.small{padding:4px 9px;font-size:12px}
+  :focus-visible{outline:2px solid var(--ok);outline-offset:2px}
+  .tabs{display:flex;border-bottom:2px solid var(--line);margin:6px 0 18px}
+  .tab{background:none;border:none;border-bottom:3px solid transparent;margin-bottom:-2px;color:var(--ink2);font-size:15px;font-weight:500;padding:10px 16px;border-radius:0}
+  .tab.on{color:var(--ink);border-bottom-color:var(--ink);font-weight:700}
+  .pane{display:none}.pane.on{display:block}
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin-bottom:22px}
+  .card{background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:16px 18px}
+  .card.danger{border:2px solid var(--bad);background:#f7e6e3}
+  .eyebrow{font-family:var(--mono);font-size:11px;color:var(--ink2);letter-spacing:.08em;text-transform:uppercase}
+  .big{font-family:var(--mono);font-size:40px;font-weight:600;line-height:1.1;margin:6px 0 2px}
+  .verdict{font-weight:700;font-size:17px}
+  .when{font-family:var(--mono);font-size:12px;color:var(--ink2);margin-top:6px}
+  .why{font-size:13px;color:var(--ink2);margin-top:8px}
+  .v-a{color:var(--good)}.v-m{color:var(--warn)}.v-b{color:var(--bad)}
+  section{margin-top:26px}
+  h2{font-size:16px;font-weight:700;margin:0 0 10px}
+  svg{width:100%;height:auto;display:block;background:#fff;border:1px solid var(--line);border-radius:6px}
+  table{width:100%;border-collapse:collapse;font-family:var(--mono);font-size:12px;background:#fff;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+  th,td{padding:5px 8px;text-align:right;border-bottom:1px solid #e3eaef;white-space:nowrap}
+  th{background:#e4ecf1;font-weight:500;color:var(--ink2)}
+  td:first-child,th:first-child{text-align:left}
+  tr.night td{background:#e9eef2;color:#7b8c97}
+  tr.dang td{background:#f7e6e3}
+  .tag{display:inline-block;padding:1px 6px;border-radius:3px;font-size:11px;color:#fff}
+  .tag.a{background:var(--good)}.tag.m{background:var(--warn)}.tag.b{background:var(--bad)}
+  .note{font-size:13px;color:var(--ink2);max-width:80ch}
+  code{font-family:var(--mono);font-size:12px;background:#e4ecf1;padding:1px 4px;border-radius:3px}
+  .status{font-family:var(--mono);font-size:12px;color:var(--ink2);margin-top:8px;min-height:1.2em;flex-basis:100%}
+  .legend{font-family:var(--mono);font-size:11px;color:var(--ink2);margin-top:6px}
+  .legend i{display:inline-block;width:22px;height:3px;vertical-align:middle;margin:0 4px 0 10px}
+  .wrap{overflow-x:auto}
+  .strip{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(26px,1fr);gap:2px;border:1px solid var(--line);background:#fff;border-radius:6px;padding:8px 6px}
+  .hour{display:flex;flex-direction:column;align-items:center;font-family:var(--mono);font-size:10px;color:var(--ink2)}
+  .hour .bar{width:100%;height:90px;border-radius:3px;background:linear-gradient(180deg,transparent,#cfdde6);position:relative}
+  .hour .bar span{position:absolute;left:0;right:0;bottom:0;border-radius:3px;background:#cfdde6}
+  .hour .bar span.a{background:var(--good)}.hour .bar span.m{background:var(--warn)}.hour .bar span.b{background:var(--bad)}
+  .hour .t{margin-top:4px}
+  .hour.night{background:#e9eef2;border-radius:3px}
+  .hour.dang .t{color:var(--bad);font-weight:700}
+  .wbar{height:8px;background:var(--ok);border-radius:2px;display:inline-block;vertical-align:middle}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  @media (max-width:800px){.grid2{grid-template-columns:1fr}}
+  .obs-row{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+  .mlist{display:flex;flex-wrap:wrap;gap:8px;font-family:var(--mono);font-size:12px}
+  .mlist label{display:inline-flex;align-items:center;gap:4px;text-transform:none;letter-spacing:0;font-size:12px;color:var(--ink);border:1px solid var(--line);border-radius:4px;padding:3px 7px;background:#fff;margin:0}
+  .mlist .st{color:var(--ink2)}.mlist .st.ok{color:var(--ok)}.mlist .st.ko{color:var(--bad)}
+</style>
+</head>
+<body>
+<header>
+  <div class="topbar"><a href="index.html" id="portada-link" data-i18n="portada">Portada</a><a href="niebla.html" id="fog-link" data-i18n="fog_link">Niebla</a><a href="astro.html" id="astro-link" data-i18n="astro_link">Astrofotografía</a><a href="manual-oleaje.html" id="manual-link" data-i18n="manual">Manual</a>
+    <div class="lang" role="group" aria-label="Idioma / Language"><button id="lg-es" type="button">ES</button><button id="lg-en" type="button">EN</button></div></div>
+  <h1 data-i18n="title">Oleaje para fotografía</h1>
+  <p class="sub" data-i18n="subtitle"></p>
+</header>
+<main>
+  <div class="panel controls">
+    <div><label for="lat" data-i18n="lat">Latitud</label><input id="lat" type="number" step="0.0001" value="43.3870"></div>
+    <div><label for="lon" data-i18n="lon">Longitud</label><input id="lon" type="number" step="0.0001" value="-8.4500"></div>
+    <div><label for="facing" data-i18n="facing">Acantilado mira hacia</label>
+      <select id="facing"><option value="" data-i18n="f_unknown">No lo sé</option><option value="0">N (0°)</option><option value="45">NE (45°)</option><option value="90">E (90°)</option><option value="135">SE (135°)</option><option value="180">S (180°)</option><option value="225">SW (225°)</option><option value="270">W (270°)</option><option value="315" selected>NW (315°)</option></select></div>
+    <div><label for="target" data-i18n="target">Objetivo</label><select id="target"><option value="spray" data-i18n="t_spray">Rompientes y espuma</option><option value="silk" data-i18n="t_silk">Larga exposición</option></select></div>
+    <div><label for="tide" data-i18n="tide">Marea preferida</label><select id="tide"><option value="high" data-i18n="tide_high">Pleamar</option><option value="low" data-i18n="tide_low">Bajamar</option><option value="any" data-i18n="tide_any">Indiferente</option></select></div>
+    <button id="geo" class="ghost" type="button" data-i18n="geo">Usar mi posición</button>
+  </div>
+
+  <div class="tabs" role="tablist">
+    <button class="tab on" data-pane="p1" role="tab" data-i18n="tab1">Índice de oleaje</button>
+    <button class="tab" data-pane="p2" role="tab" data-i18n="tab2">Fusión bayesiana</button>
+  </div>
+
+  <div class="pane on" id="p1">
+    <div class="panel controls" style="margin-top:0">
+      <div><label for="model" data-i18n="model">Modelo de olas</label>
+        <select id="model"><option value="best_match" data-i18n="best">Mejor disponible</option><option value="ewam">EWAM (DWD, Europa)</option><option value="gwam">GWAM (DWD, global)</option><option value="ecmwf_wam025">ECMWF WAM</option><option value="meteofrance_wave">Météo‑France MFWAM</option><option value="ncep_gfswave025">NOAA GFS‑Wave</option></select></div>
+      <button id="go1" type="button" data-i18n="compute">Calcular</button>
+      <div class="status" id="st1"></div>
+    </div>
+    <div class="cards" id="cards1"></div>
+    <section><h2 data-i18n="h_strip">Índice horario (48 h)</h2><div class="wrap"><div class="strip" id="strip"></div></div><div class="legend" data-i18n="strip_legend"></div></section>
+    <section><h2 data-i18n="h_chart">Oleaje, periodo y marea</h2><div id="chart1"></div><div class="legend" id="leg1"></div></section>
+    <section><h2 data-i18n="h_table">Tabla horaria</h2><div class="wrap"><table id="tabla1"></table></div></section>
+    <section><h2 data-i18n="h_how">Cómo se calcula</h2><p class="note" data-i18n="how1"></p></section>
+  </div>
+
+  <div class="pane" id="p2">
+    <div class="panel controls" style="margin-top:0">
+      <div style="flex-basis:100%"><label data-i18n="models_lbl"></label><div class="mlist" id="mlist"></div></div>
+      <div><label for="alpha" data-i18n="alpha">γ</label><input id="alpha" type="number" step="0.05" min="0.1" max="1" value="0.7"></div>
+      <button id="go2" type="button" data-i18n="compute">Calcular</button>
+      <div class="status" id="st2"></div>
+    </div>
+    <div class="cards" id="cards2"></div>
+    <section><h2 data-i18n="h_prob">Probabilidad horaria de sesión que merece la pena, por modelo y posterior</h2><div id="chart2"></div><div class="legend" id="legend2"></div></section>
+    <section class="grid2">
+      <div><h2 data-i18n="h_sess">Próxima sesión por modelo</h2><div class="wrap"><table id="tsess"></table></div></div>
+      <div><h2 data-i18n="h_w">Pesos bayesianos y prior</h2><div class="wrap"><table id="tw"></table></div><p class="note" id="priorinfo"></p></div>
+    </section>
+    <section><h2 data-i18n="h_obs">Registro de salidas (aprendizaje)</h2>
+      <div class="panel">
+        <div class="obs-row">
+          <div><label for="odate" data-i18n="day_of">Sesión del</label><input id="odate" type="date"></div>
+          <div><label for="oval" data-i18n="observed">Resultado</label><select id="oval"><option value="1" data-i18n="o_good">Mereció la pena</option><option value="0.5" data-i18n="o_mid">Regular</option><option value="0" data-i18n="o_bad">No valió</option></select></div>
+          <button id="saveobs" type="button" data-i18n="save_obs">Guardar observación</button>
+          <button id="exp" class="ghost" type="button" data-i18n="export">Exportar JSON</button>
+          <label style="display:inline-block;margin:0"><span style="cursor:pointer;border:1px solid var(--ink);padding:7px 12px;border-radius:5px;font-size:14px;display:inline-block;text-transform:none;letter-spacing:0;color:var(--ink)" data-i18n="import">Importar JSON</span><input id="imp" type="file" accept="application/json" style="display:none"></label>
+          <button id="clear" class="ghost" type="button" data-i18n="clear">Borrar registro</button>
+        </div>
+        <p class="note" data-i18n="obs_note"></p>
+        <div class="wrap"><table id="tobs"></table></div>
+      </div></section>
+    <section><h2 data-i18n="h_method">Método</h2><p class="note" data-i18n="method"></p></section>
+  </div>
+</main>
+
+<script>
+(function(){
+  const I18N={
+  es:{portada:'Portada',fog_link:'Niebla',astro_link:'Astrofotografía',manual:'Manual',title:'Oleaje para fotografía',subtitle:'Pestaña 1: índice de interés fotográfico del oleaje en acantilados con un modelo de olas (energía del mar de fondo, periodo, dirección respecto al acantilado, marea, viento, luz). Pestaña 2: fusión bayesiana de varios modelos de olas que aprende de tus salidas. Datos de Open‑Meteo, sin clave.',
+    lat:'Latitud',lon:'Longitud',facing:'Acantilado mira hacia',f_unknown:'No lo sé',target:'Objetivo',t_spray:'Rompientes y espuma',t_silk:'Larga exposición',tide:'Marea preferida',tide_high:'Pleamar',tide_low:'Bajamar',tide_any:'Indiferente',geo:'Usar mi posición',tab1:'Índice de oleaje',tab2:'Fusión bayesiana',model:'Modelo de olas',best:'Mejor disponible',compute:'Calcular',
+    h_strip:'Índice horario (48 h)',strip_legend:'Barra: índice 0 a 100 (verde ≥ 70 muy bueno, ámbar 50 a 69 aceptable, rojo &lt; 50 flojo). Fondo gris: sin luz. Hora en rojo: condiciones peligrosas en el borde.',
+    h_chart:'Oleaje, periodo y marea',leg1:'<i style="background:#102a3a"></i>altura significativa total (m) <i style="background:#4fa3c7"></i>mar de fondo (m) <i style="background:#c48a2a"></i>periodo de pico (s, eje derecho) <i style="background:#3f8f6a;height:6px;opacity:.5"></i>marea (nivel relativo) <i style="background:#e9eef2;height:8px"></i>noche',
+    h_table:'Tabla horaria',h_how:'Cómo se calcula',
+    how1:'Cada término se normaliza entre 0 y 1 y se pondera según el objetivo (rompientes / larga exposición); la suma se reescala a 100. <b>Energía</b> (35 / 20): flujo de energía del oleaje <code>P ≈ 0.49·Hs²·Tp</code> kW/m, con Hs la altura significativa del mar de fondo y Tp su periodo de pico; para rompientes satura hacia 1 a partir de unos 60 kW/m; para larga exposición el óptimo está entre 3 y 25 kW/m y decae por encima. <b>Periodo</b> (15 / 10): Tp ≥ 13 s → 1, 10 a 13 → 0.75, 7 a 10 → 0.45, menos → 0.15; un periodo largo significa mar de fondo limpio que rompe con potencia; uno corto es mar de viento desordenado. <b>Dirección</b> (20 / 10): coseno del ángulo entre la dirección de procedencia del mar de fondo y la orientación del acantilado; de frente vale 1, oblicuo a 60° vale 0.5, de espaldas 0; sin orientación, 0.7. <b>Marea</b> (10 / 15): percentil del nivel del mar en las 48 h (pleamar: el percentil; bajamar: su complemento; indiferente: 0.7), con +0.1 si la marea sube. <b>Viento</b> (10 / 15): componente terral (viento de tierra) de 5 a 30 km/h → 1 (crestas limpias, espuma hacia el mar, sin rociones en la lente); calma → 0.8; terral fuerte → 0.5; marítimo (del mar) suave → 0.6, de 15 a 30 → 0.35, más → 0.1; cualquier viento ≥ 60 km/h → 0. <b>Luz</b> (10 / 25): altura del Sol entre 0 y 12° → 1 (hora dorada), −6 a 0° → 0.8 (hora azul; 1 en larga exposición), 12 a 30° → 0.6, más alto → 0.4, por debajo de −6° → 0. <b>Cielo</b> (0 / 5): nubosidad entre 20 y 80 % → 1, si no 0.6. Lluvia &gt; 0.5 mm resta 10 puntos. Sin luz (Sol &lt; −8°) el índice se multiplica por 0.15. <b>Aviso de peligro</b>, independiente del índice: Hs total ≥ 4 m, o P ≥ 150 kW/m, o viento ≥ 60 km/h, o altura combinada con pleamar alta; no reduce la puntuación, porque el espectáculo es real, pero exige distancia del borde.',
+    models_lbl:'Modelos de olas (descarga en paralelo; la marea, el viento y la luz son comunes a todos)',alpha:'γ (peso de los modelos frente a tu experiencia, 0.1 a 1)',h_prob:'Probabilidad horaria de sesión que merece la pena, por modelo y posterior',h_sess:'Próxima sesión por modelo',h_w:'Pesos bayesianos y prior',h_obs:'Registro de salidas (aprendizaje)',
+    day_of:'Sesión del',observed:'Resultado',o_good:'Mereció la pena',o_mid:'Regular',o_bad:'No valió',save_obs:'Guardar observación',export:'Exportar JSON',import:'Importar JSON',clear:'Borrar registro',
+    obs_note:'Cada vez que calculas, la previsión de la próxima sesión con luz (hoy si aún queda tarde, si no mañana) queda congelada bajo la fecha de ese día. Después de salir, elige el día, di si mereció la pena y guarda: la observación se empareja con la previsión congelada antes de salir. Si no calculaste antes, se guarda como pendiente y solo actualiza el prior. El registro vive en este navegador; exporta el JSON si cambias de equipo.',
+    snap_info:'Previsión congelada para la sesión del {d} ({n} modelos, {h}).',no_snap:'No hay previsión congelada para el {d}; la observación actualiza solo el prior.',obs_saved:'Observación guardada para el {d}.',pending:'pendiente',
+    h_method:'Método',method:'Para cada modelo de olas se calcula el índice horario s y, dentro de la próxima sesión con luz (Sol por encima de −6°), la media del mejor tramo de 3 horas, s₃. La probabilidad de “sesión que merece la pena” es <code>p_m = σ((s₃ − 62)/11)</code>. Consenso por media ponderada en log‑odds (siempre dentro de la envolvente de los modelos) y contracción hacia tu tasa de éxito: <code>logit P = logit π + γ·(logit p̄ − logit π)</code>, con prior π ~ Beta(3, 7) actualizado con cada salida (a += y, b += 1 − y). Pesos <code>w_m ∝ exp(0.7·Σ log P_m(y_obs))</code>. Marea, viento y luz vienen de un único origen y son comunes a todos los modelos; las diferencias entre modelos están en el oleaje.',
+    dl:'Descargando previsión…',dl_timeout:'El servidor de Open‑Meteo no respondió a tiempo. Pulsa Calcular para reintentar.',dl_n:'Descargando {n} modelos en paralelo…',err:'Error: ',nopos:'Sin posición: ',
+    geo_wait:'Obteniendo posición… (acepta el permiso si el navegador lo pide)',geo_denied:'Permiso de ubicación denegado. Actívalo en el candado de la barra de direcciones, o escribe las coordenadas a mano.',geo_denied_app:'Permiso de ubicación denegado para la app de pantalla de inicio. En iPhone: Ajustes → Privacidad y seguridad → Localización activada, y en "Sitios web de Safari" elige "Al usar la app". Si sigue fallando, elimina el icono del escritorio y vuelve a añadirlo.',geo_timeout:'La posición tardó demasiado. Reintenta, o escribe las coordenadas a mano.',geo_unavail:'Posición no disponible. Escribe las coordenadas a mano.',geo_insecure:'La geolocalización solo funciona con HTTPS o en localhost; abierta como archivo local el navegador la bloquea. Escribe las coordenadas a mano.',geo_unsupported:'Este navegador no ofrece geolocalización. Escribe las coordenadas a mano.',
+    notide:' · sin marea (punto tierra adentro para el modelo marino: prueba a mover el punto unos cientos de metros hacia el mar)',nowave:'Sin datos de oleaje en este punto: el modelo de olas lo considera tierra. Mueve el punto hacia el mar (unos 500 m a 2 km).',
+    elev:'elevación',today:'Hoy',tomorrow:'Mañana',no_sess:'Sin sesión con luz en el intervalo',best_win:'mejor tramo',mean:'media',golden:'hora dorada',at:'a las',danger:'PELIGRO en el borde',danger_txt:'Olas sueltas pueden rebasar plataformas y escalones muy por encima de la rompiente media. Mantente lejos del borde y de las zonas mojadas; nunca des la espalda al mar.',danger_when:'horas de peligro',no_danger:'Sin condiciones de peligro previstas',
+    exc:'Muy bueno',acc:'Aceptable',bad:'Flojo',range:'rango',disp:'Dispersión entre modelos (sesión)',agree_h:'Acuerdo alto',agree_m:'Acuerdo moderado',agree_l:'Desacuerdo',disp_note:'Desviación típica de las probabilidades de los modelos: incertidumbre epistémica.',
+    usable:'Merece la pena',maybe:'Puede merecer la pena',unlikely:'Probablemente no',
+    th1:['Hora','Índice','Hs','Fondo','Tp','Dir','Viento m','Marea','Viento','Dir v','Sol°','Az sol','Nubes','Lluvia'],thsess:['Modelo','P','s₃','Hs fondo','Tp','dir','tramo'],thw:['Modelo','peso w','','log‑veros.'],thobs:['Sesión','y'],posterior:'posterior',del:'eliminar',
+    post_leg:'posterior',range_leg:'rango',prior_info:'Prior: Beta({a}, {b}), media {pi} % sobre {n} salidas registradas. Calibración p = σ((s₃ − 62)/11).',
+    sel1:'Selecciona al menos un modelo.',none:'Ningún modelo respondió a tiempo.',fused:'{k} modelos fusionados',failed:', {f} sin respuesta',first:'Calcula primero.',badjson:'JSON no válido',confirm:'¿Borrar todo el registro?',
+    w_P:'P',w_T:'Tp',w_dir:'oblicuo',w_tide:'marea',w_wind:'viento',w_on:'marítimo',w_rain:'lluvia',w_dark:'sin luz',w_sun:'sol alto',timeout:'timeout',error:'error',recal:'recalibrado (n={n}, a={a}, b={b})'},
+  en:{portada:'Home',fog_link:'Fog',astro_link:'Astrophotography',manual:'Manual',title:'Swell for photography',subtitle:'Tab 1: photographic interest index for waves on cliffs from one wave model (swell energy, period, direction relative to the cliff, tide, wind, light). Tab 2: Bayesian fusion of several wave models that learns from your outings. Open‑Meteo data, no API key.',
+    lat:'Latitude',lon:'Longitude',facing:'Cliff faces',f_unknown:'Unknown',target:'Target',t_spray:'Breakers and spray',t_silk:'Long exposure',tide:'Preferred tide',tide_high:'High tide',tide_low:'Low tide',tide_any:'Any',geo:'Use my location',tab1:'Swell index',tab2:'Bayesian fusion',model:'Wave model',best:'Best available',compute:'Compute',
+    h_strip:'Hourly index (48 h)',strip_legend:'Bar: index 0 to 100 (green ≥ 70 very good, amber 50 to 69 acceptable, red &lt; 50 poor). Grey background: no light. Red hour: dangerous conditions at the edge.',
+    h_chart:'Waves, period and tide',leg1:'<i style="background:#102a3a"></i>total significant height (m) <i style="background:#4fa3c7"></i>swell (m) <i style="background:#c48a2a"></i>peak period (s, right axis) <i style="background:#3f8f6a;height:6px;opacity:.5"></i>tide (relative level) <i style="background:#e9eef2;height:8px"></i>night',
+    h_table:'Hourly table',h_how:'How it is computed',
+    how1:'Each term is normalised to 0–1 and weighted by target (breakers / long exposure); the sum is rescaled to 100. <b>Energy</b> (35 / 20): wave energy flux <code>P ≈ 0.49·Hs²·Tp</code> kW/m, with Hs the swell significant height and Tp its peak period; for breakers it saturates towards 1 above about 60 kW/m; for long exposure the optimum lies between 3 and 25 kW/m and decays above. <b>Period</b> (15 / 10): Tp ≥ 13 s → 1, 10 to 13 → 0.75, 7 to 10 → 0.45, less → 0.15; long period means clean groundswell breaking with power; short period is messy wind sea. <b>Direction</b> (20 / 10): cosine of the angle between the swell&#8217;s incoming direction and the cliff orientation; head‑on is 1, 60° oblique is 0.5, from behind 0; unknown orientation, 0.7. <b>Tide</b> (10 / 15): percentile of sea level over the 48 h (high tide: the percentile; low tide: its complement; any: 0.7), +0.1 on a rising tide. <b>Wind</b> (10 / 15): offshore component of 5 to 30 km/h → 1 (clean crests, spray blown seaward, no spray on the lens); calm → 0.8; strong offshore → 0.5; light onshore → 0.6, 15 to 30 → 0.35, more → 0.1; any wind ≥ 60 km/h → 0. <b>Light</b> (10 / 25): Sun altitude 0 to 12° → 1 (golden hour), −6 to 0° → 0.8 (blue hour; 1 for long exposure), 12 to 30° → 0.6, higher → 0.4, below −6° → 0. <b>Sky</b> (0 / 5): cloud cover 20 to 80 % → 1, otherwise 0.6. Rain &gt; 0.5 mm subtracts 10 points. Without light (Sun &lt; −8°) the index is multiplied by 0.15. <b>Danger warning</b>, independent of the index: total Hs ≥ 4 m, or P ≥ 150 kW/m, or wind ≥ 60 km/h, or big waves with a high tide; it does not lower the score, because the spectacle is real, but it demands distance from the edge.',
+    models_lbl:'Wave models (parallel download; tide, wind and light are shared by all)',alpha:'γ (weight of models vs your experience, 0.1 to 1)',h_prob:'Hourly probability of a worthwhile session, per model and posterior',h_sess:'Next session per model',h_w:'Bayesian weights and prior',h_obs:'Outing log (learning)',
+    day_of:'Session of',observed:'Outcome',o_good:'Worth it',o_mid:'So‑so',o_bad:'Not worth it',save_obs:'Save observation',export:'Export JSON',import:'Import JSON',clear:'Clear log',
+    obs_note:'Every time you compute, the forecast for the next daylight session (today if afternoon remains, else tomorrow) is frozen under that day&#8217;s date. After the outing, pick the day, say whether it was worth it and save: the observation is paired with the forecast frozen before you left. If you did not compute beforehand, it is saved as pending and only updates the prior. The log lives in this browser; export the JSON if you change device.',
+    snap_info:'Forecast frozen for the session of {d} ({n} models, {h}).',no_snap:'No frozen forecast for {d}; the observation only updates the prior.',obs_saved:'Observation saved for {d}.',pending:'pending',
+    h_method:'Method',method:'For each wave model the hourly index s is computed and, within the next daylight session (Sun above −6°), the mean of the best 3‑hour stretch, s₃. The probability of a “worthwhile session” is <code>p_m = σ((s₃ − 62)/11)</code>. Consensus as a weighted mean in log‑odds (always inside the model envelope) and shrinkage towards your success rate: <code>logit P = logit π + γ·(logit p̄ − logit π)</code>, with prior π ~ Beta(3, 7) updated with each outing (a += y, b += 1 − y). Weights <code>w_m ∝ exp(0.7·Σ log P_m(y_obs))</code>. Tide, wind and light come from a single source shared by all models; model differences lie in the waves.',
+    dl:'Downloading forecast…',dl_timeout:'The Open‑Meteo server did not answer in time. Press Compute to retry.',dl_n:'Downloading {n} models in parallel…',err:'Error: ',nopos:'No position: ',
+    geo_wait:'Getting position… (accept the permission prompt if shown)',geo_denied:'Location permission denied. Enable it from the padlock in the address bar, or type the coordinates.',geo_denied_app:'Location permission denied for the home‑screen app. On iPhone: Settings → Privacy & Security → Location Services on, and under "Safari Websites" choose "While Using the App". If it still fails, remove the home‑screen icon and add it again.',geo_timeout:'Position took too long. Retry, or type the coordinates.',geo_unavail:'Position unavailable. Type the coordinates.',geo_insecure:'Geolocation only works over HTTPS or on localhost; browsers block it for local files. Type the coordinates.',geo_unsupported:'This browser does not offer geolocation. Type the coordinates.',
+    notide:' · no tide (point is inland for the marine model: try moving it a few hundred metres seaward)',nowave:'No wave data at this point: the wave model treats it as land. Move the point seaward (about 500 m to 2 km).',
+    elev:'elevation',today:'Today',tomorrow:'Tomorrow',no_sess:'No daylight session in range',best_win:'best stretch',mean:'mean',golden:'golden hour',at:'at',danger:'DANGER at the edge',danger_txt:'Rogue waves can overrun platforms and steps far above the average break. Stay well back from the edge and wet areas; never turn your back on the sea.',danger_when:'danger hours',no_danger:'No dangerous conditions forecast',
+    exc:'Very good',acc:'Acceptable',bad:'Poor',range:'range',disp:'Spread between models (session)',agree_h:'High agreement',agree_m:'Moderate agreement',agree_l:'Disagreement',disp_note:'Standard deviation of model probabilities: epistemic uncertainty.',
+    usable:'Worth it',maybe:'May be worth it',unlikely:'Probably not',
+    th1:['Time','Index','Hs','Swell','Tp','Dir','Wind sea','Tide','Wind','Wind dir','Sun°','Sun az','Clouds','Rain'],thsess:['Model','P','s₃','Swell Hs','Tp','dir','stretch'],thw:['Model','weight w','','log‑lik.'],thobs:['Session','y'],posterior:'posterior',del:'delete',
+    post_leg:'posterior',range_leg:'range',prior_info:'Prior: Beta({a}, {b}), mean {pi} % over {n} logged outings. Calibration p = σ((s₃ − 62)/11).',
+    sel1:'Select at least one model.',none:'No model answered in time.',fused:'{k} models fused',failed:', {f} without response',first:'Compute first.',badjson:'Invalid JSON',confirm:'Delete the whole log?',
+    w_P:'P',w_T:'Tp',w_dir:'oblique',w_tide:'tide',w_wind:'wind',w_on:'onshore',w_rain:'rain',w_dark:'no light',w_sun:'high sun',timeout:'timeout',error:'error',recal:'recalibrated (n={n}, a={a}, b={b})'}
+  };
+  function $(s){return document.querySelector(s);}
+  let LANG='es'; try{LANG=new URLSearchParams(location.search).get('lang')||localStorage.getItem('pn-lang')||localStorage.getItem('niebla_lang')||((navigator.language||'es').startsWith('en')?'en':'es');}catch(e){} if(!I18N[LANG]) LANG='es';
+  const t=(k,v)=>{let s=I18N[LANG][k]; if(s==null) s=I18N.es[k]; if(v&&typeof s==='string') Object.keys(v).forEach(x=>s=s.replace('{'+x+'}',v[x])); return s;};
+  const LOC=()=>LANG==='en'?'en-GB':'es-ES';
+  function applyLang(){
+    document.documentElement.lang=LANG; document.title=t('title');
+    document.querySelectorAll('[data-i18n]').forEach(e=>{e.innerHTML=t(e.dataset.i18n);});
+    $('#leg1').innerHTML=t('leg1'); $('#manual-link').href='manual-oleaje.html?lang='+LANG; $('#portada-link').href='index.html?lang='+LANG; $('#fog-link').href='niebla.html?lang='+LANG; $('#astro-link').href='astro.html?lang='+LANG;
+    $('#lg-es').classList.toggle('on',LANG==='es'); $('#lg-en').classList.toggle('on',LANG==='en');
+    if(R1) render1(); if(B.last) render2();
+  }
+  ['es','en'].forEach(l=>$('#lg-'+l).addEventListener('click',()=>{LANG=l; try{localStorage.setItem('pn-lang',l);localStorage.setItem('niebla_lang',l);}catch(e){} applyLang();}));
+
+  /* ---------- utilidades ---------- */
+  const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+  const lin=(x,x0,y0,x1,y1)=>y0+(y1-y0)*clamp((x-x0)/(x1-x0),0,1);
+  const logit=p=>Math.log(p/(1-p)), sig=z=>1/(1+Math.exp(-z));
+  const fmtH=iso=>iso.slice(11,16);
+  // Zona horaria del lugar (la API devuelve su desfase UTC); todo se calcula en el reloj del lugar
+  const OFF={v:null}; const offMs=()=>(OFF.v!=null?OFF.v:-new Date().getTimezoneOffset()*60)*1000;
+  const P=iso=>Date.parse(iso.length===16?iso+':00Z':iso+'Z')-offMs();
+  const locDate=ts=>new Date(ts+offMs());
+  const dayName=(iso,opt)=>new Date(iso.slice(0,10)+'T12:00:00Z').toLocaleDateString(LOC(),{...opt,timeZone:'UTC'});
+  const fmtD=iso=>dayName(iso,{weekday:'short',day:'2-digit'})+' '+iso.slice(11,16);
+  const isoLocal=ts=>locDate(ts).toISOString().slice(0,10);
+  const coords=()=>({lat:+$('#lat').value,lon:+$('#lon').value,facing:$('#facing').value===''?null:+$('#facing').value,target:$('#target').value,tidePref:$('#tide').value});
+  function fetchJSON(url,ms){const c=new AbortController();const tm=setTimeout(()=>c.abort(),ms);return fetch(url,{signal:c.signal}).then(r=>r.json()).finally(()=>clearTimeout(tm));}
+
+  /* ---------- astronomía solar (baja precisión, < 0.5°) ---------- */
+  const RAD=Math.PI/180, E=RAD*23.4397, toDays=ms=>ms/86400000-10957.5;
+  function sunPos(ms,lat,lon){const d=toDays(ms),lw=RAD*-lon,phi=RAD*lat,M=RAD*(357.5291+0.98560028*d),L=M+RAD*(1.9148*Math.sin(M)+0.02*Math.sin(2*M)+0.0003*Math.sin(3*M))+RAD*102.9372+Math.PI;
+    const dec=Math.asin(Math.sin(0)*Math.cos(E)+Math.cos(0)*Math.sin(E)*Math.sin(L)), ra=Math.atan2(Math.sin(L)*Math.cos(E),Math.cos(L)), H=RAD*(280.16+360.9856235*d)-lw-ra;
+    const alt=Math.asin(Math.sin(phi)*Math.sin(dec)+Math.cos(phi)*Math.cos(dec)*Math.cos(H)), az=Math.atan2(Math.sin(H),Math.cos(H)*Math.sin(phi)-Math.tan(dec)*Math.cos(phi));
+    return {alt:alt/RAD, az:((az/RAD)+180+360)%360};}
+
+  /* ---------- modelo ---------- */
+  const WEIGHTS={spray:{energy:35,period:15,dir:20,tide:10,wind:10,light:10,sky:0},silk:{energy:20,period:10,dir:10,tide:15,wind:15,light:25,sky:5}};
+  const angDiff=(a,b)=>{let d=Math.abs(a-b)%360; return d>180?360-d:d;};
+  function score(h,cfg){
+    const W=WEIGHTS[cfg.target]||WEIGHTS.spray; let why=[];
+    const Hs=h.swH!=null?h.swH:h.hs, Tp=h.swTp!=null?h.swTp:(h.swT!=null?h.swT:h.tp), dir=h.swDir!=null?h.swDir:h.dir;
+    const Pw=0.49*Hs*Hs*(Tp||6); // kW/m
+    let fE; if(cfg.target==='silk'){ fE=Pw<3?lin(Pw,0,0.2,3,1):Pw<=25?1:lin(Pw,25,1,80,0.3); } else { fE=Pw<2?0:lin(Pw,2,0.05,60,1); }
+    why.push(['w_P',Pw.toFixed(0)+' kW/m']);
+    const fT=Tp>=13?1:Tp>=10?0.75:Tp>=7?0.45:0.15; if(Tp<8) why.push(['w_T',Tp.toFixed(0)+' s']);
+    let fD=0.7; if(cfg.facing!=null&&dir!=null){const dd=angDiff(dir,cfg.facing); fD=Math.max(0,Math.cos(dd*RAD)); if(dd>45) why.push(['w_dir',Math.round(dd)+'°']);}
+    let fTd=0.6; if(h.tidePct!=null){ fTd=cfg.tidePref==='high'?h.tidePct:cfg.tidePref==='low'?1-h.tidePct:0.7; if(h.tideRising&&cfg.tidePref!=='low') fTd=Math.min(1,fTd+0.1); if(fTd<0.35) why.push(['w_tide','']); }
+    let fW=0.8; if(h.wind!=null){ const v=h.wind; let onshore=null; if(cfg.facing!=null&&h.wdir!=null) onshore=angDiff(h.wdir,cfg.facing)<90; // viento que viene del mar
+      if(v>=60) fW=0; else if(onshore===null) fW=v<5?0.8:v<30?0.7:0.4; else if(!onshore) fW=v<5?0.8:v<=30?1:v<=45?0.5:0.3; else fW=v<15?0.6:v<=30?0.35:0.1;
+      if(onshore&&v>=15) why.push(['w_on',Math.round(v)]); else if(v>=40) why.push(['w_wind',Math.round(v)]); }
+    const a=h.sunAlt; let fL=a<-6?0:a<0?(cfg.target==='silk'?1:0.8):a<=12?1:a<=30?0.6:0.4; if(a>30) why.push(['w_sun','']);
+    const fS=(h.cloud!=null&&h.cloud>=20&&h.cloud<=80)?1:0.6;
+    let s=W.energy*fE+W.period*fT+W.dir*fD+W.tide*fTd+W.wind*fW+W.light*fL+W.sky*fS;
+    const Wsum=Object.values(W).reduce((x,y)=>x+y,0); s=100*s/Wsum;
+    if(h.precip>0.5){s-=10; why.push(['w_rain','']);}
+    if(a<-8){s*=0.15; why.push(['w_dark','']);}
+    const danger=(h.hs>=4)||(Pw>=150)||(h.wind>=60)||(h.hs>=3&&h.tidePct!=null&&h.tidePct>0.85);
+    return {s:clamp(Math.round(s),0,100),why,Pw,danger};
+  }
+  const whyTxt=why=>why.map(([k,v])=>(t(k)+' '+v).trim()).join(', ');
+  const clsS=s=>s>=70?'a':s>=50?'m':'b', verS=s=>t(s>=70?'exc':s>=50?'acc':'bad');
+  const clsP=p=>p>=.6?'a':p>=.35?'m':'b', verP=p=>t(p>=.6?'usable':p>=.35?'maybe':'unlikely');
+
+  // sesiones con luz: bloques contiguos con Sol > -6°
+  function sessions(rows){const out=[]; let cur=null;
+    rows.forEach((r,i)=>{ if(r.sunAlt>-6){ if(!cur){cur={rows:[]}; out.push(cur);} cur.rows.push(r);} else cur=null; });
+    out.forEach(n=>{ n.date=isoLocal(n.rows[0].ts); const b=bestWindow(n.rows,3); n.s3=b.mean; n.s3from=b.from; n.s3to=b.to; n.mean=n.rows.reduce((a,r)=>a+r.s,0)/n.rows.length; n.max=Math.max(...n.rows.map(r=>r.s));
+      n.golden=groups(n.rows.filter(r=>r.sunAlt>=-4&&r.sunAlt<=12)); n.danger=n.rows.filter(r=>r.danger).map(r=>fmtH(r.time)); n.endTs=n.rows[n.rows.length-1].ts; });
+    return out;}
+  function groups(rs){const out=[]; rs.forEach(r=>{const last=out[out.length-1]; if(last&&r.ts-last.endTs===3600e3){last.to=fmtH(r.time);last.endTs=r.ts;} else out.push({from:fmtH(r.time),to:fmtH(r.time),endTs:r.ts});}); return out.map(g=>g.from===g.to?g.from:g.from+' – '+g.to);}
+  function bestWindow(rows,k){ if(rows.length<=k){const m=rows.reduce((a,r)=>a+r.s,0)/rows.length; return {mean:m,from:rows[0].time,to:rows[rows.length-1].time};}
+    let best={mean:-1}; for(let i=0;i+k<=rows.length;i++){const m=rows.slice(i,i+k).reduce((a,r)=>a+r.s,0)/k; if(m>best.mean) best={mean:m,from:rows[i].time,to:rows[i+k-1].time};} return best;}
+
+  /* ---------- descargas ---------- */
+  const WAVE='wave_height,wave_direction,wave_period,swell_wave_height,swell_wave_direction,swell_wave_period,swell_wave_peak_period,wind_wave_height';
+  let ctxCache={key:null,data:null};
+  async function getContext(lat,lon){ // viento, nubes, lluvia y marea: comunes a todos los modelos
+    const key=lat+','+lon; if(ctxCache.key===key&&ctxCache.data&&Date.now()-ctxCache.at<20*60e3) return ctxCache.data;
+    const [wx,tide]=await Promise.all([
+      fetchJSON(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&hourly=wind_speed_10m,wind_direction_10m,cloud_cover,precipitation&timezone=auto&forecast_days=3`,15000),
+      fetchJSON(`https://marine-api.open-meteo.com/v1/marine?latitude=${lat}&longitude=${lon}&hourly=sea_level_height_msl&timezone=auto&forecast_days=3`,15000).catch(()=>null)]);
+    if(wx.error) throw new Error(wx.reason);
+    if(wx.utc_offset_seconds!=null) OFF.v=wx.utc_offset_seconds;
+    const data={wx,tide:(tide&&!tide.error&&tide.hourly&&tide.hourly.sea_level_height_msl.some(v=>v!=null))?tide:null};
+    ctxCache={key,data,at:Date.now()}; return data;}
+  function buildRows(M,ctx,cfg,limit){ // M: hourly del modelo de olas
+    const now=Date.now(), rows=[], W=ctx.wx.hourly, T=ctx.tide?ctx.tide.hourly:null;
+    const lv=T?T.sea_level_height_msl.filter(v=>v!=null):[]; const lmin=lv.length?Math.min(...lv):0, lmax=lv.length?Math.max(...lv):1;
+    const g=(a,i)=>a?a[i]:null;
+    for(let i=0;i<M.time.length;i++){const iso=M.time[i], ts=P(iso); if(ts<now-3600e3) continue; if(rows.length>=limit) break;
+      const j=W.time.indexOf(iso), k=T?T.time.indexOf(iso):-1;
+      const sp=sunPos(ts+1800e3,cfg.lat,cfg.lon);
+      const r={time:iso,ts,hs:g(M.wave_height,i),dir:g(M.wave_direction,i),tp:g(M.wave_period,i),swH:g(M.swell_wave_height,i),swDir:g(M.swell_wave_direction,i),swT:g(M.swell_wave_period,i),swTp:g(M.swell_wave_peak_period,i),wwH:g(M.wind_wave_height,i),
+        wind:j>=0?W.wind_speed_10m[j]:null,wdir:j>=0?W.wind_direction_10m[j]:null,cloud:j>=0?W.cloud_cover[j]:null,precip:j>=0?W.precipitation[j]:0,
+        tide:k>=0?T.sea_level_height_msl[k]:null,sunAlt:sp.alt,sunAz:sp.az};
+      if(r.hs==null) continue;
+      r.tidePct=r.tide!=null&&lmax>lmin?(r.tide-lmin)/(lmax-lmin):null; r.tideRising=(k>0&&T&&T.sea_level_height_msl[k-1]!=null&&r.tide!=null)?r.tide>T.sea_level_height_msl[k-1]:false;
+      const sc=score(r,cfg); r.s=sc.s; r.why=sc.why; r.Pw=sc.Pw; r.danger=sc.danger; rows.push(r);}
+    return rows;}
+
+  document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{
+    document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x===b));
+    document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',p.id===b.dataset.pane));
+    if(b.dataset.pane==='p2'&&!B.ran){tobs(); run2();}
+  }));
+  $('#geo').addEventListener('click',()=>{
+    const standalone=(navigator.standalone===true)||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches);
+    const denied=()=>{$('#st1').textContent=standalone?t('geo_denied_app'):t('geo_denied');};
+    if(!('geolocation' in navigator)){$('#st1').textContent=t('geo_unsupported');return;}
+    if(!window.isSecureContext){$('#st1').textContent=t('geo_insecure');return;}
+    $('#st1').textContent=t('geo_wait');
+    const ok=p=>{$('#lat').value=p.coords.latitude.toFixed(4);$('#lon').value=p.coords.longitude.toFixed(4);run1();B.ran=false;};
+    const retry=()=>{let done=false; const fin=f=>{if(done)return; done=true; navigator.geolocation.clearWatch(id); f();};
+      const id=navigator.geolocation.watchPosition(p=>fin(()=>ok(p)),e=>fin(()=>{ if(e&&e.code===1) denied(); else if(e&&e.code===3) $('#st1').textContent=t('geo_timeout'); else $('#st1').textContent=t('geo_unavail'); }),{enableHighAccuracy:true,timeout:15000,maximumAge:0});
+      setTimeout(()=>fin(()=>{$('#st1').textContent=t('geo_timeout');}),16000);};
+    navigator.geolocation.getCurrentPosition(ok,e=>{ if(e&&e.code===1) denied(); else retry(); },{enableHighAccuracy:false,timeout:8000,maximumAge:600000});
+  });
+  ['#facing','#target','#tide'].forEach(id=>$(id).addEventListener('change',()=>{if(R1) run1(); if(B.ran) run2();}));
+
+  /* ===== pestaña 1 ===== */
+  let R1=null;
+  async function run1(){
+    const cfg=coords(), model=$('#model').value;
+    $('#st1').textContent=t('dl'); let d,ctx;
+    try{ [d,ctx]=await Promise.all([fetchJSON(`https://marine-api.open-meteo.com/v1/marine?latitude=${cfg.lat}&longitude=${cfg.lon}&hourly=${WAVE}&timezone=auto&forecast_days=3&models=${model}`,15000),getContext(cfg.lat,cfg.lon)]); if(d.error) throw new Error(d.reason);}
+    catch(e){$('#st1').textContent=e.name==='AbortError'?t('dl_timeout'):t('err')+e.message;return;}
+    if(d.utc_offset_seconds!=null) OFF.v=d.utc_offset_seconds;
+    const rows=buildRows(d.hourly,ctx,cfg,48);
+    if(!rows.length){$('#st1').textContent=t('nowave');return;}
+    R1={rows,sess:sessions(rows),model,cfg,notide:!ctx.tide}; render1();
+  }
+  function render1(){const {rows,model,cfg,notide}=R1;
+    $('#st1').textContent=`${model} · ${cfg.lat.toFixed(4)}, ${cfg.lon.toFixed(4)} · ${new Date().toLocaleTimeString(LOC())}`+(notide?t('notide'):'');
+    cards1(); strip1(rows); chart1(rows); table1(rows);}
+  function sessCard(n,label){ if(!n) return `<div class="card"><div class="eyebrow">${label}</div><div class="why">${t('no_sess')}</div></div>`;
+    const gold=n.golden.length?n.golden.join(', '):'–';
+    return `<div class="card"><div class="eyebrow">${label?label+' · ':''}${dayName(n.rows[0].time,{weekday:'long',day:'2-digit'})}</div><div class="big v-${clsS(n.s3)}">${Math.round(n.s3)}</div><div class="verdict">${verS(n.s3)}</div><div class="when">${t('best_win')} ${fmtH(n.s3from)} – ${fmtH(n.s3to)} · ${t('mean')} ${Math.round(n.mean)}</div><div class="why">${t('golden')}: ${gold}${n.danger.length?' · <b style="color:var(--bad)">'+t('danger_when')+': '+n.danger[0]+' – '+n.danger[n.danger.length-1]+'</b>':''}</div></div>`;}
+  function dangerCard(rows){ const d=rows.filter(r=>r.danger); if(!d.length) return `<div class="card"><div class="eyebrow">${t('danger')}</div><div class="verdict" style="color:var(--good)">${t('no_danger')}</div></div>`;
+    const mx=d.reduce((a,b)=>b.hs>a.hs?b:a); return `<div class="card danger"><div class="eyebrow" style="color:var(--bad)">${t('danger')}</div><div class="big" style="color:var(--bad)">${mx.hs.toFixed(1)}<span style="font-size:18px"> m</span></div><div class="verdict">${fmtD(d[0].time)} → ${fmtD(d[d.length-1].time)}</div><div class="why">${t('danger_txt')}</div></div>`;}
+  function cards1(){const S=R1.sess; const now=Date.now(); const fut=S.filter(n=>n.endTs>now); $('#cards1').innerHTML=sessCard(fut[0],fut[0]&&fut[0].date===isoLocal(now)?t('today'):t('tomorrow'))+sessCard(fut[1],fut[1]&&fut[1].date===isoLocal(now+86400e3)?t('tomorrow'):'')+dangerCard(R1.rows);}
+  function strip1(rows){$('#strip').innerHTML=rows.map(r=>`<div class="hour ${r.sunAlt<-6?'night':''} ${r.danger?'dang':''}" title="${fmtD(r.time)} · ${r.s} · ${whyTxt(r.why)}"><div class="bar"><span class="${clsS(r.s)}" style="height:${r.s}%"></span></div><div class="t">${fmtH(r.time).slice(0,2)}</div></div>`).join('');}
+  function chart1(rows){
+    const W=1000,Hh=300,pl=40,pr=40,pt=14,pb=30,n=rows.length,x=i=>pl+(W-pl-pr)*i/(n-1);
+    const hmax=Math.max(2,Math.ceil(Math.max(...rows.map(r=>r.hs))*1.1)), y=v=>pt+(Hh-pt-pb)*(1-v/hmax), tmax=Math.max(10,Math.ceil(Math.max(...rows.map(r=>r.swTp||r.tp||0))/5)*5), yt=v=>pt+(Hh-pt-pb)*(1-v/tmax);
+    let g='';
+    rows.forEach((r,i)=>{const x0=x(Math.max(i-.5,0)),x1=x(Math.min(i+.5,n-1)); if(r.sunAlt<-6) g+=`<rect x="${x0}" y="${pt}" width="${x1-x0}" height="${Hh-pt-pb}" fill="#e9eef2"/>`; if(r.tidePct!=null) g+=`<rect x="${x0}" y="${y(r.tidePct*hmax*0.35)}" width="${x1-x0}" height="${Hh-pb-y(r.tidePct*hmax*0.35)}" fill="#3f8f6a" opacity=".18"/>`; if(r.danger) g+=`<rect x="${x0}" y="${pt}" width="${x1-x0}" height="4" fill="#b4433a"/>`;});
+    for(let v=0;v<=hmax;v+=hmax>6?2:1) g+=`<line x1="${pl}" x2="${W-pr}" y1="${y(v)}" y2="${y(v)}" stroke="#eef2f5"/><text x="${pl-6}" y="${y(v)+4}" font-size="10" text-anchor="end" fill="#4f6775" font-family="IBM Plex Mono">${v}</text>`;
+    for(let v=0;v<=tmax;v+=5) g+=`<text x="${W-pr+6}" y="${yt(v)+4}" font-size="10" fill="#c48a2a" font-family="IBM Plex Mono">${v}</text>`;
+    const path=(f,yy)=>{let d='',first=true; rows.forEach((r,i)=>{const v=f(r); if(v==null) return; d+=(first?'M':'L')+x(i).toFixed(1)+','+yy(v).toFixed(1)+' '; first=false;}); return d;};
+    g+=`<path d="${path(r=>r.swTp||r.tp,yt)}" fill="none" stroke="#c48a2a" stroke-width="1.3"/><path d="${path(r=>r.swH,y)}" fill="none" stroke="#4fa3c7" stroke-width="1.6" stroke-dasharray="5 3"/><path d="${path(r=>r.hs,y)}" fill="none" stroke="#102a3a" stroke-width="2.2"/>`;
+    rows.forEach((r,i)=>{if(i%6===0) g+=`<text x="${x(i)}" y="${Hh-10}" font-size="10" text-anchor="middle" fill="#4f6775" font-family="IBM Plex Mono">${fmtH(r.time)}</text>`;});
+    $('#chart1').innerHTML=`<svg viewBox="0 0 ${W} ${Hh}" role="img">${g}</svg>`;
+  }
+  function table1(rows){
+    $('#tabla1').innerHTML='<tr>'+t('th1').map(h=>'<th>'+h+'</th>').join('')+'</tr>'+rows.map(r=>`<tr class="${r.sunAlt<-6?'night':''} ${r.danger?'dang':''}"><td>${fmtD(r.time)}</td><td><span class="tag ${clsS(r.s)}">${r.s}</span></td><td>${r.hs.toFixed(1)}</td><td>${r.swH!=null?r.swH.toFixed(1):'–'}</td><td>${(r.swTp||r.tp)!=null?(r.swTp||r.tp).toFixed(0):'–'}</td><td>${(r.swDir??r.dir)!=null?Math.round(r.swDir??r.dir)+'°':'–'}</td><td>${r.wwH!=null?r.wwH.toFixed(1):'–'}</td><td>${r.tide!=null?(r.tide>=0?'+':'')+r.tide.toFixed(2)+(r.tideRising?' ↑':' ↓'):'–'}</td><td>${r.wind!=null?r.wind.toFixed(0):'–'}</td><td>${r.wdir!=null?r.wdir+'°':'–'}</td><td>${r.sunAlt.toFixed(0)}</td><td>${Math.round(r.sunAz)}°</td><td>${r.cloud!=null?r.cloud+'%':'–'}</td><td>${r.precip!=null?r.precip.toFixed(1):'–'}</td></tr>`).join('');
+  }
+  $('#go1').addEventListener('click',run1);
+
+  /* ===== pestaña 2 ===== */
+  const MODELS=[{id:'ewam',name:'EWAM',on:true},{id:'gwam',name:'GWAM',on:true},{id:'ecmwf_wam025',name:'ECMWF WAM',on:true},{id:'meteofrance_wave',name:'MFWAM',on:true},{id:'ncep_gfswave025',name:'GFS‑Wave',on:true}];
+  const COL=['#102a3a','#4fa3c7','#c48a2a','#3f8f6a','#b4433a'];
+  const A0=3,B0=7,LAMBDA=0.7,TH=62,KAP=11,TIMEOUT=12000,RECAL_N=12,RECAL_TAU=6;
+  const p_of=s=>clamp(sig((s-TH)/KAP),0.005,0.995);
+  function platt(){const D=store.obs.filter(o=>o.post!=null); if(D.length<RECAL_N) return null; let a=1,b=0;
+    for(let it=0;it<300;it++){let ga=(a-1)/RECAL_TAU, gb=b/RECAL_TAU; D.forEach(o=>{const x=logit(clamp(o.post,0.01,0.99)), q=sig(a*x+b), e=q-o.y; ga+=e*x; gb+=e;}); a-=0.02*ga/D.length; b-=0.02*gb/D.length;}
+    return {a,b,n:D.length,apply:p=>sig(a*logit(clamp(p,0.005,0.995))+b)};}
+  const B={ran:false,last:null};
+  let store={obs:[],snap:{}}; try{const raw=localStorage.getItem('oleaje_bayes'); if(raw) store=JSON.parse(raw);}catch(e){} if(!store.snap) store.snap={}; if(!store.obs) store.obs=[];
+  const save=()=>{try{localStorage.setItem('oleaje_bayes',JSON.stringify(store));}catch(e){}};
+  try{const sel=JSON.parse(localStorage.getItem('oleaje_models')||'null'); if(sel) MODELS.forEach(m=>m.on=sel.includes(m.id));}catch(e){}
+  function mlist(){$('#mlist').innerHTML=MODELS.map(m=>`<label><input type="checkbox" data-id="${m.id}" ${m.on?'checked':''}> ${m.name} <span class="st" id="st_${m.id}"></span></label>`).join('');
+    document.querySelectorAll('#mlist input').forEach(c=>c.addEventListener('change',()=>{MODELS.find(m=>m.id===c.dataset.id).on=c.checked; try{localStorage.setItem('oleaje_models',JSON.stringify(MODELS.filter(m=>m.on).map(m=>m.id)));}catch(e){}}));}
+  mlist();
+  const setSt=(id,txt,k)=>{const e=$('#st_'+id); if(e){e.textContent=txt;e.className='st '+(k||'');}};
+  function weights(){const ll={}; MODELS.forEach(m=>ll[m.id]=0);
+    store.obs.forEach(o=>MODELS.forEach(m=>{const p=o.p&&o.p[m.id]; if(p==null) return; ll[m.id]+=o.y*Math.log(p)+(1-o.y)*Math.log(1-p);}));
+    const mx=Math.max(...MODELS.map(m=>ll[m.id])); let w={},Z=0; MODELS.forEach(m=>{w[m.id]=Math.exp(LAMBDA*(ll[m.id]-mx));Z+=w[m.id];}); MODELS.forEach(m=>w[m.id]/=Z); return {w,ll};}
+  function prior(){let a=A0,b=B0; store.obs.forEach(o=>{a+=o.y;b+=1-o.y;}); return {a,b,pi:a/(a+b)};}
+  async function run2(){
+    const cfg=coords(), gamma=clamp(+$('#alpha').value||0.7,0.05,1), sel=MODELS.filter(m=>m.on);
+    if(!sel.length){$('#st2').textContent=t('sel1');return;}
+    B.ran=true; $('#st2').textContent=t('dl_n',{n:sel.length}); MODELS.forEach(m=>setSt(m.id,'')); sel.forEach(m=>setSt(m.id,'…'));
+    const t0=performance.now(); let ctx;
+    try{ctx=await getContext(cfg.lat,cfg.lon);}catch(e){$('#st2').textContent=t('err')+e.message;return;}
+    const results=await Promise.allSettled(sel.map(m=>fetchJSON(`https://marine-api.open-meteo.com/v1/marine?latitude=${cfg.lat}&longitude=${cfg.lon}&hourly=${WAVE}&timezone=auto&forecast_days=2&models=${m.id}`,TIMEOUT)
+      .then(d=>{if(d.error) throw new Error(d.reason); if(d.utc_offset_seconds!=null) OFF.v=d.utc_offset_seconds; setSt(m.id,((performance.now()-t0)/1000).toFixed(1)+' s','ok'); return d;})
+      .catch(e=>{setSt(m.id,t(e.name==='AbortError'?'timeout':'error'),'ko'); throw e;})));
+    const per={}; results.forEach((r,k)=>{if(r.status==='fulfilled'){const rows=buildRows(r.value.hourly,ctx,cfg,36); if(rows.length) per[sel[k].id]=rows; else setSt(sel[k].id,t('error'),'ko');}});
+    const act=sel.filter(m=>per[m.id]); if(!act.length){$('#st2').textContent=t('none');return;}
+    const times=per[act[0].id].map(r=>r.time), rows=times.map((time,i)=>{const base=per[act[0].id][i]; const r={time,ts:base.ts,sunAlt:base.sunAlt,per:{}}; act.forEach(mo=>{const q=per[mo.id].find(z=>z.time===time); if(q) r.per[mo.id]={...q,p:p_of(q.s)};}); return r;});
+    const {w,ll}=weights(), pr=prior(), Zw=act.reduce((a,mo)=>a+w[mo.id],0), wa={}; act.forEach(mo=>wa[mo.id]=w[mo.id]/Zw);
+    const rc=platt();
+    rows.forEach(r=>{let num=0,den=0,ps=[]; act.forEach(mo=>{const q=r.per[mo.id]; if(!q) return; num+=wa[mo.id]*logit(q.p); den+=wa[mo.id]; ps.push(q.p);}); const zpool=den>0?num/den:logit(pr.pi); r.postRaw=sig(logit(pr.pi)+gamma*(zpool-logit(pr.pi))); r.post=rc?rc.apply(r.postRaw):r.postRaw; r.min=ps.length?Math.min(...ps):0; r.max=ps.length?Math.max(...ps):0;});
+    const sessPer={}; act.forEach(mo=>{sessPer[mo.id]=sessions(per[mo.id]).filter(n=>n.endTs>Date.now());});
+    const refS=sessPer[act[0].id][0]||null; let sessP={}, sessPost=null;
+    if(refS){let num=0,den=0; act.forEach(mo=>{const n=sessPer[mo.id][0]; if(!n) return; sessP[mo.id]=p_of(n.s3); num+=wa[mo.id]*logit(sessP[mo.id]); den+=wa[mo.id];}); const zpool=den>0?num/den:logit(pr.pi); const raw=sig(logit(pr.pi)+gamma*(zpool-logit(pr.pi))); sessPost={raw,val:rc?rc.apply(raw):raw};}
+    B.last={rows,act,wa,ll,pr,gamma,rc,cfg,sessPer,refS,sessP,sessPost,fail:sel.length-act.length,secs:((performance.now()-t0)/1000).toFixed(1),notide:!ctx.tide};
+    if(refS&&(refS.rows.length>=3||!store.snap[refS.date])){ store.snap[refS.date]={p:sessP,post:sessPost.raw,at:new Date().toISOString(),lat:cfg.lat,lon:cfg.lon,n:act.length,target:cfg.target,facing:cfg.facing}; save();
+      const ex=store.obs.find(o=>o.date===refS.date&&!o.p); if(ex){ex.p=sessP; ex.post=sessPost.raw; save();} }
+    render2();
+  }
+  function render2(){const L=B.last, sn=L.refS?store.snap[L.refS.date]:null;
+    $('#st2').textContent=t('fused',{k:L.act.length})+(L.fail?t('failed',{f:L.fail}):'')+` · ${L.secs} s · ${L.cfg.lat.toFixed(4)}, ${L.cfg.lon.toFixed(4)}`+(L.notide?t('notide'):'')+(L.rc?' · '+t('recal',{n:L.rc.n,a:L.rc.a.toFixed(2),b:L.rc.b.toFixed(2)}):'')+(sn?' · '+t('snap_info',{d:L.refS.date,n:sn.n,h:new Date(sn.at).toLocaleTimeString(LOC(),{hour:'2-digit',minute:'2-digit'})}):'');
+    cards2(); chart2(); tsess(); tw(); tobs();}
+  function cards2(){const {act,refS,sessP,sessPost,gamma}=B.last; if(!refS){$('#cards2').innerHTML=`<div class="card"><div class="why">${t('no_sess')}</div></div>`;return;}
+    const ps=act.map(mo=>sessP[mo.id]).filter(x=>x!=null), mean=ps.reduce((a,b)=>a+b,0)/ps.length, sd=Math.sqrt(ps.reduce((a,b)=>a+(b-mean)**2,0)/ps.length);
+    const label=refS.date===isoLocal(Date.now())?t('today'):t('tomorrow');
+    let h=`<div class="card"><div class="eyebrow">${label} · ${dayName(refS.rows[0].time,{weekday:'long',day:'2-digit'})}</div><div class="big v-${clsP(sessPost.val)}">${(100*sessPost.val).toFixed(0)}<span style="font-size:18px"> %</span></div><div class="verdict">${verP(sessPost.val)}</div><div class="when">${t('range')} ${(100*Math.min(...ps)).toFixed(0)} – ${(100*Math.max(...ps)).toFixed(0)} % · ${t('best_win')} ${fmtH(refS.s3from)} – ${fmtH(refS.s3to)}</div><div class="why">${act.map(mo=>sessP[mo.id]!=null?mo.name+' '+(100*sessP[mo.id]).toFixed(0)+'%':'').filter(Boolean).join(' · ')}</div></div>`;
+    h+=`<div class="card"><div class="eyebrow">${t('disp')}</div><div class="big">${(100*sd).toFixed(0)}<span style="font-size:18px"> pp</span></div><div class="verdict">${t(sd<.1?'agree_h':sd<.2?'agree_m':'agree_l')}</div><div class="when">${t('mean')} ${(100*mean).toFixed(0)} % · γ = ${gamma}</div><div class="why">${t('disp_note')}</div></div>`;
+    h+=dangerCard(B.last.rows.map(r=>r.per[act[0].id]).filter(Boolean));
+    $('#cards2').innerHTML=h;}
+  function chart2(){
+    const {rows,act,wa}=B.last, W=1000,Hh=320,pl=40,pr=16,pt=14,pb=30,n=rows.length, x=i=>pl+(W-pl-pr)*i/(n-1), y=p=>pt+(Hh-pt-pb)*(1-p);
+    let g=''; rows.forEach((r,i)=>{const x0=x(Math.max(i-.5,0)),x1=x(Math.min(i+.5,n-1)); if(r.sunAlt<-6) g+=`<rect x="${x0}" y="${pt}" width="${x1-x0}" height="${Hh-pt-pb}" fill="#e9eef2"/>`;});
+    let up='',dn=''; rows.forEach((r,i)=>{up+=(i?'L':'M')+x(i).toFixed(1)+','+y(r.max).toFixed(1)+' ';}); for(let i=n-1;i>=0;i--) dn+='L'+x(i).toFixed(1)+','+y(rows[i].min).toFixed(1)+' ';
+    g+=`<path d="${up}${dn}Z" fill="#4fa3c7" opacity=".18"/>`;
+    for(let v=0;v<=1;v+=.25) g+=`<line x1="${pl}" x2="${W-pr}" y1="${y(v)}" y2="${y(v)}" stroke="#eef2f5"/><text x="${pl-6}" y="${y(v)+4}" font-size="10" text-anchor="end" fill="#4f6775" font-family="IBM Plex Mono">${100*v}</text>`;
+    act.forEach(mo=>{const c=COL[MODELS.indexOf(mo)%COL.length]; let d='',first=true; rows.forEach((r,i)=>{if(!r.per[mo.id]) return; d+=(first?'M':'L')+x(i).toFixed(1)+','+y(r.per[mo.id].p).toFixed(1)+' '; first=false;}); g+=`<path d="${d}" fill="none" stroke="${c}" stroke-width="1.2" opacity=".75"/>`;});
+    g+=`<path d="${rows.map((r,i)=>(i?'L':'M')+x(i).toFixed(1)+','+y(r.post).toFixed(1)).join(' ')}" fill="none" stroke="#3f8f6a" stroke-width="3"/>`;
+    rows.forEach((r,i)=>{if(i%6===0) g+=`<text x="${x(i)}" y="${Hh-10}" font-size="10" text-anchor="middle" fill="#4f6775" font-family="IBM Plex Mono">${fmtH(r.time)}</text>`;});
+    $('#chart2').innerHTML=`<svg viewBox="0 0 ${W} ${Hh}" role="img">${g}</svg>`;
+    $('#legend2').innerHTML=`<i style="background:#3f8f6a;height:4px"></i>${t('post_leg')} <i style="background:#4fa3c7;height:8px;opacity:.4"></i>${t('range_leg')} `+act.map(mo=>`<i style="background:${COL[MODELS.indexOf(mo)%COL.length]}"></i>${mo.name} (w=${wa[mo.id].toFixed(2)})`).join('');
+  }
+  function tsess(){const {act,sessPer,sessP}=B.last; let h='<tr>'+t('thsess').map(x=>'<th>'+x+'</th>').join('')+'</tr>';
+    act.forEach(mo=>{const n=sessPer[mo.id][0]; if(!n) return; const rs=n.rows.filter(r=>r.time>=n.s3from&&r.time<=n.s3to); const mid=rs[Math.floor(rs.length/2)]||n.rows[0];
+      h+=`<tr><td>${mo.name}</td><td><span class="tag ${clsP(sessP[mo.id])}">${(100*sessP[mo.id]).toFixed(0)}%</span></td><td>${Math.round(n.s3)}</td><td>${(mid.swH??mid.hs).toFixed(1)} m</td><td>${(mid.swTp||mid.tp||0).toFixed(0)} s</td><td>${Math.round(mid.swDir??mid.dir)}°</td><td>${fmtH(n.s3from)}–${fmtH(n.s3to)}</td></tr>`;});
+    $('#tsess').innerHTML=h;}
+  function tw(){const {act,wa,ll,pr}=B.last; let h='<tr>'+t('thw').map(x=>'<th>'+x+'</th>').join('')+'</tr>';
+    act.forEach(mo=>h+=`<tr><td>${mo.name}</td><td>${wa[mo.id].toFixed(3)}</td><td><span class="wbar" style="width:${(120*wa[mo.id]).toFixed(0)}px"></span></td><td>${ll[mo.id].toFixed(2)}</td></tr>`);
+    $('#tw').innerHTML=h; $('#priorinfo').textContent=t('prior_info',{a:pr.a.toFixed(1),b:pr.b.toFixed(1),pi:(100*pr.pi).toFixed(1),n:store.obs.length});}
+  function tobs(){let h='<tr>'+t('thobs').map(x=>'<th>'+x+'</th>').join('')+MODELS.map(m=>'<th>'+m.name+'</th>').join('')+'<th>'+t('posterior')+'</th><th></th></tr>';
+    store.obs.slice().reverse().forEach((o,k)=>{const idx=store.obs.length-1-k; h+=`<tr><td>${o.date}</td><td>${o.y}</td>`+MODELS.map(m=>'<td>'+(o.p&&o.p[m.id]!=null?(100*o.p[m.id]).toFixed(0)+'%':'–')+'</td>').join('')+`<td>${o.post!=null?(100*o.post).toFixed(0)+'%':'<span style="color:var(--warn)">'+t('pending')+'</span>'}</td><td><button class="small ghost" data-i="${idx}">${t('del')}</button></td></tr>`;});
+    $('#tobs').innerHTML=h; document.querySelectorAll('#tobs button').forEach(b=>b.addEventListener('click',()=>{store.obs.splice(+b.dataset.i,1);save(); if(B.last) render2(); else tobs();}));}
+  $('#saveobs').addEventListener('click',()=>{
+    const date=$('#odate').value; if(!date) return; const y=+$('#oval').value, sn=store.snap[date];
+    const ex=store.obs.findIndex(o=>o.date===date);
+    if(ex>=0){store.obs[ex].y=y; if(!store.obs[ex].p&&sn){store.obs[ex].p=sn.p;store.obs[ex].post=sn.post;}} else store.obs.push({date,y,p:sn?sn.p:null,post:sn?sn.post:null,lat:sn?sn.lat:null,lon:sn?sn.lon:null});
+    save(); const msg=sn?t('obs_saved',{d:date}):t('no_snap',{d:date});
+    if(B.last){render2(); $('#st2').textContent=msg+' · '+$('#st2').textContent;} else {$('#st2').textContent=msg; tobs();}
+  });
+  $('#exp').addEventListener('click',()=>{const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([JSON.stringify(store,null,1)],{type:'application/json'})); a.download='oleaje_observaciones.json'; a.click();});
+  $('#imp').addEventListener('change',e=>{const f=e.target.files[0]; if(!f) return; f.text().then(x=>{try{const s=JSON.parse(x); if(Array.isArray(s.obs)){store=s; if(!store.snap) store.snap={}; save(); run2();}}catch(err){$('#st2').textContent=t('badjson');}});});
+  $('#clear').addEventListener('click',()=>{if(confirm(t('confirm'))){store={obs:[],snap:{}};save();run2();}});
+  $('#go2').addEventListener('click',run2);
+  $('#odate').value=isoLocal(Date.now());
+
+  applyLang(); run1();
+})();
+</script>
+<script src="instalar.js" defer></script>
+</body>
+</html>
