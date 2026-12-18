@@ -308,6 +308,8 @@
         wind:j>=0?W.wind_speed_10m[j]:null,wdir:j>=0?W.wind_direction_10m[j]:null,cloud:j>=0?W.cloud_cover[j]:null,precip:j>=0?W.precipitation[j]:0,
         tide:k>=0?T.sea_level_height_msl[k]:null,sunAlt:sp.alt,sunAz:sp.az};
       if(r.hs==null) continue;
+      /* partición de mar de fondo vacía (altura y periodo a cero) con mar apreciable: es un dato ausente, no un mar sin fondo; se usa el oleaje total, como con ECMWF WAM */
+      if(r.swH===0&&!r.swT&&r.hs>=0.5){r.swH=null;r.swDir=null;r.swT=null;r.swTp=null;}
       r.tidePct=r.tide!=null&&lmax>lmin?(r.tide-lmin)/(lmax-lmin):null; r.tideRising=(k>0&&T&&T.sea_level_height_msl[k-1]!=null&&r.tide!=null)?r.tide>T.sea_level_height_msl[k-1]:false;
       const sc=score(r,cfg); r.s=sc.s; r.why=sc.why; r.Pw=sc.Pw; r.danger=sc.danger; rows.push(r);}
     return rows;}
