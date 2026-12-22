@@ -24,7 +24,18 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:locale" content="es_ES">
+<meta property="og:locale:alternate" content="en_GB">
 <meta name="twitter:card" content="summary_large_image">
+<script>
+/* Fija el idioma antes de pintar, para que no parpadeen los dos a la vez. */
+(function(){
+  var K="pn-lang", u=null;
+  try{ u=new URLSearchParams(location.search).get("lang"); }catch(e){}
+  if(u!=="es"&&u!=="en"){ try{ u=localStorage.getItem(K); }catch(e){ u=null; } }
+  if(u!=="es"&&u!=="en"){ u=/^es/i.test(navigator.language||"") ? "es" : "en"; }
+  document.documentElement.lang=u;
+})();
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;700&family=Space+Grotesk:wght@600&display=swap">
 <style>
@@ -44,6 +55,7 @@ button{cursor:pointer;-webkit-tap-highlight-color:transparent}
 .row{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
 .note{font-size:14px;color:var(--muted);margin:0}
 [hidden]{display:none!important}
+html[lang="es"] [data-lang="en"],html[lang="en"] [data-lang="es"]{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -53,9 +65,12 @@ button{cursor:pointer;-webkit-tap-highlight-color:transparent}
 <style>
 h1{font:600 30px/1.1 var(--head);margin:0 0 8px;text-wrap:balance}
 header p{margin:0;color:var(--muted)}
-header .home{margin:0 0 14px;font-size:14px}header .home a{color:var(--muted)}
+header .home{margin:0 0 14px;font-size:14px;display:flex;justify-content:space-between;align-items:center;gap:12px}header .home a{color:var(--muted)}
+.idioma{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:3px}
+.idioma button{border:0;background:none;border-radius:999px;padding:6px 12px;font:600 13px/1 var(--mono);color:var(--muted)}
+.idioma button.on{background:var(--acc);color:#16120a}
 .step{display:flex;align-items:center;gap:12px;margin:0 0 12px}
-.step span{flex:none;width:28px;height:28px;border-radius:50%;background:var(--acc);color:#16120a;font:700 14px/28px var(--mono);text-align:center}
+.step>span{flex:none;width:28px;height:28px;border-radius:50%;background:var(--acc);color:#16120a;font:700 14px/28px var(--mono);text-align:center}
 .step h2{font:600 20px/1.2 var(--head);margin:0}
 .chips{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .chips button{text-align:left;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:4px}
@@ -64,16 +79,16 @@ header .home{margin:0 0 14px;font-size:14px}header .home a{color:var(--muted)}
 .chips button[aria-pressed="true"]{border-color:var(--acc);background:#2a2316}
 </style>
 <header>
-  <p class="home"><a href="index.html">← Laboratorio</a></p>
-  <h1>Relleno con flash</h1>
-  <p>Para sincronizar a 1/50. Mides sin flash con la cámara o el fotómetro, eliges cuánto relleno quieres y la página te dice cómo ajustar el flash, en automático o en manual. No hace falta medir el destello.</p>
+  <p class="home"><a href="index.html"><span data-lang="es">← Laboratorio</span><span data-lang="en">← Lab</span></a><span class="idioma" role="group" aria-label="Idioma / Language"><button type="button" data-setlang="es" aria-pressed="true">ES</button><button type="button" data-setlang="en" aria-pressed="false">EN</button></span></p>
+  <h1><span data-lang="es">Relleno con flash</span><span data-lang="en">Fill flash</span></h1>
+  <p><span data-lang="es">Para sincronizar a 1/50. Mides sin flash con la cámara o el fotómetro, eliges cuánto relleno quieres y la página te dice cómo ajustar el flash, en automático o en manual. No hace falta medir el destello.</span><span data-lang="en">For syncing at 1/50. Meter without flash with the camera or a light meter, choose how much fill you want, and the page tells you how to set the flash, in automatic or in manual. There is no need to meter the flash itself.</span></p>
 </header>
 
 <section>
-  <div class="step"><span>1</span><h2>Cómo es la luz</h2></div>
-  <div class="chips" role="group" aria-label="Situación de luz">
-    <button type="button" id="modeA" aria-pressed="true"><b>Luz de frente</b><small>El ambiente ilumina al sujeto y el flash suaviza las sombras</small></button>
-    <button type="button" id="modeB" aria-pressed="false"><b>Contraluz</b><small>Expones para el fondo y el flash levanta al sujeto</small></button>
+  <div class="step"><span>1</span><h2><span data-lang="es">Cómo es la luz</span><span data-lang="en">What the light is like</span></h2></div>
+  <div class="chips" role="group" aria-label="Situación de luz" data-aria-es="Situación de luz" data-aria-en="Lighting situation">
+    <button type="button" id="modeA" aria-pressed="true"><b><span data-lang="es">Luz de frente</span><span data-lang="en">Front light</span></b><small><span data-lang="es">El ambiente ilumina al sujeto y el flash suaviza las sombras</span><span data-lang="en">Ambient light falls on the subject and the flash softens the shadows</span></small></button>
+    <button type="button" id="modeB" aria-pressed="false"><b><span data-lang="es">Contraluz</span><span data-lang="en">Backlight</span></b><small><span data-lang="es">Expones para el fondo y el flash levanta al sujeto</span><span data-lang="en">You expose for the background and the flash lifts the subject</span></small></button>
   </div>
 </section>
 
@@ -96,48 +111,48 @@ header .home{margin:0 0 14px;font-size:14px}header .home a{color:var(--muted)}
 .wheel button.on i{background:var(--idx)}
 </style>
 <section>
-  <div class="step"><span>2</span><h2>Lo que mides sin flash</h2></div>
+  <div class="step"><span>2</span><h2><span data-lang="es">Lo que mides sin flash</span><span data-lang="en">What you meter without flash</span></h2></div>
   <div class="card">
     <div id="boxAmb">
-      <div class="row"><span class="cap">Lectura del fotómetro</span><span class="val" id="oAmb"></span></div>
-      <div class="dial"><button type="button" data-w="0" data-d="-1" aria-label="Abrir un tercio de paso">−</button>
-        <div class="ring"><div class="wheel" id="wAmb" tabindex="0" role="group" aria-label="Lectura sin flash"></div><span class="idx"></span></div>
-        <button type="button" data-w="0" data-d="1" aria-label="Cerrar un tercio de paso">+</button></div>
+      <div class="row"><span class="cap"><span data-lang="es">Lectura del fotómetro</span><span data-lang="en">Meter reading</span></span><span class="val" id="oAmb"></span></div>
+      <div class="dial"><button type="button" data-w="0" data-d="-1" aria-label="Abrir un tercio de paso" data-aria-es="Abrir un tercio de paso" data-aria-en="Open up one third of a stop">−</button>
+        <div class="ring"><div class="wheel" id="wAmb" tabindex="0" role="group" aria-label="Lectura sin flash" data-aria-es="Lectura sin flash" data-aria-en="Reading without flash"></div><span class="idx"></span></div>
+        <button type="button" data-w="0" data-d="1" aria-label="Cerrar un tercio de paso" data-aria-es="Cerrar un tercio de paso" data-aria-en="Stop down one third of a stop">+</button></div>
     </div>
     <div id="boxLens" hidden>
-      <div class="row"><span class="cap">Diafragma del objetivo</span><span class="val" id="oLens"></span></div>
-      <div class="dial"><button type="button" data-w="1" data-d="-1" aria-label="Abrir un tercio de paso">−</button>
-        <div class="ring"><div class="wheel" id="wLens" tabindex="0" role="group" aria-label="Diafragma del objetivo"></div><span class="idx"></span></div>
-        <button type="button" data-w="1" data-d="1" aria-label="Cerrar un tercio de paso">+</button></div>
-      <p class="note" style="margin-top:8px">El que has elegido para exponer el fondo.</p>
+      <div class="row"><span class="cap"><span data-lang="es">Diafragma del objetivo</span><span data-lang="en">Lens aperture</span></span><span class="val" id="oLens"></span></div>
+      <div class="dial"><button type="button" data-w="1" data-d="-1" aria-label="Abrir un tercio de paso" data-aria-es="Abrir un tercio de paso" data-aria-en="Open up one third of a stop">−</button>
+        <div class="ring"><div class="wheel" id="wLens" tabindex="0" role="group" aria-label="Diafragma del objetivo" data-aria-es="Diafragma del objetivo" data-aria-en="Lens aperture"></div><span class="idx"></span></div>
+        <button type="button" data-w="1" data-d="1" aria-label="Cerrar un tercio de paso" data-aria-es="Cerrar un tercio de paso" data-aria-en="Stop down one third of a stop">+</button></div>
+      <p class="note" style="margin-top:8px"><span data-lang="es">El que has elegido para exponer el fondo.</span><span data-lang="en">The one you chose to expose the background.</span></p>
     </div>
     <div id="boxShadow" hidden>
-      <div class="row"><span class="cap">Lectura en el sujeto</span><span class="val" id="oShadow"></span></div>
-      <div class="dial"><button type="button" data-w="2" data-d="-1" aria-label="Abrir un tercio de paso">−</button>
-        <div class="ring"><div class="wheel" id="wShadow" tabindex="0" role="group" aria-label="Lectura en la sombra del sujeto"></div><span class="idx"></span></div>
-        <button type="button" data-w="2" data-d="1" aria-label="Cerrar un tercio de paso">+</button></div>
-      <p class="note" style="margin-top:8px">Con la calota en la sombra del sujeto y apuntando a la cámara.</p>
+      <div class="row"><span class="cap"><span data-lang="es">Lectura en el sujeto</span><span data-lang="en">Reading on the subject</span></span><span class="val" id="oShadow"></span></div>
+      <div class="dial"><button type="button" data-w="2" data-d="-1" aria-label="Abrir un tercio de paso" data-aria-es="Abrir un tercio de paso" data-aria-en="Open up one third of a stop">−</button>
+        <div class="ring"><div class="wheel" id="wShadow" tabindex="0" role="group" aria-label="Lectura en la sombra del sujeto" data-aria-es="Lectura en la sombra del sujeto" data-aria-en="Reading in the subject’s shadow"></div><span class="idx"></span></div>
+        <button type="button" data-w="2" data-d="1" aria-label="Cerrar un tercio de paso" data-aria-es="Cerrar un tercio de paso" data-aria-en="Stop down one third of a stop">+</button></div>
+      <p class="note" style="margin-top:8px"><span data-lang="es">Con la calota en la sombra del sujeto y apuntando a la cámara.</span><span data-lang="en">With the dome in the subject’s shadow, pointing at the camera.</span></p>
     </div>
-    <p class="note">Cifras en los pasos enteros y puntos en los tercios.</p>
-    <label class="film" for="iso"><span class="cap">Película, ISO</span><select id="iso"><option>25</option><option>50</option><option>100</option><option>200</option><option>400</option><option>800</option><option>1600</option></select></label>
+    <p class="note"><span data-lang="es">Cifras en los pasos enteros y puntos en los tercios.</span><span data-lang="en">Figures on full stops and dots on thirds.</span></p>
+    <label class="film" for="iso"><span class="cap"><span data-lang="es">Película, ISO</span><span data-lang="en">Film, ISO</span></span><select id="iso"><option>25</option><option>50</option><option>100</option><option>200</option><option>400</option><option>800</option><option>1600</option></select></label>
   </div>
 </section>
 
 <section>
-  <div class="step"><span>3</span><h2>Cuánto relleno quieres</h2></div>
+  <div class="step"><span>3</span><h2><span data-lang="es">Cuánto relleno quieres</span><span data-lang="en">How much fill you want</span></h2></div>
   <div class="card">
     <div id="boxRatio">
-      <div class="row"><span class="cap">Flash respecto al ambiente</span><span class="val" id="oRatio"></span></div>
-      <div class="dial"><button type="button" data-w="3" data-d="-1" aria-label="Un tercio menos de flash">−</button>
-        <div class="ring"><div class="wheel" id="wRatio" tabindex="0" role="group" aria-label="Pasos del flash respecto al ambiente"></div><span class="idx"></span></div>
-        <button type="button" data-w="3" data-d="1" aria-label="Un tercio más de flash">+</button></div>
+      <div class="row"><span class="cap"><span data-lang="es">Flash respecto al ambiente</span><span data-lang="en">Flash relative to ambient</span></span><span class="val" id="oRatio"></span></div>
+      <div class="dial"><button type="button" data-w="3" data-d="-1" aria-label="Un tercio menos de flash" data-aria-es="Un tercio menos de flash" data-aria-en="One third less flash">−</button>
+        <div class="ring"><div class="wheel" id="wRatio" tabindex="0" role="group" aria-label="Pasos del flash respecto al ambiente" data-aria-es="Pasos del flash respecto al ambiente" data-aria-en="Flash stops relative to ambient"></div><span class="idx"></span></div>
+        <button type="button" data-w="3" data-d="1" aria-label="Un tercio más de flash" data-aria-es="Un tercio más de flash" data-aria-en="One third more flash">+</button></div>
       <p class="note" id="oRatioTag" style="margin-top:8px"></p>
     </div>
     <div id="boxTarget" hidden>
-      <div class="row"><span class="cap">Sujeto respecto al fondo</span><span class="val" id="oTarget"></span></div>
-      <div class="dial"><button type="button" data-w="4" data-d="-1" aria-label="Sujeto un tercio más oscuro">−</button>
-        <div class="ring"><div class="wheel" id="wTarget" tabindex="0" role="group" aria-label="Pasos del sujeto respecto al fondo"></div><span class="idx"></span></div>
-        <button type="button" data-w="4" data-d="1" aria-label="Sujeto un tercio más claro">+</button></div>
+      <div class="row"><span class="cap"><span data-lang="es">Sujeto respecto al fondo</span><span data-lang="en">Subject relative to background</span></span><span class="val" id="oTarget"></span></div>
+      <div class="dial"><button type="button" data-w="4" data-d="-1" aria-label="Sujeto un tercio más oscuro" data-aria-es="Sujeto un tercio más oscuro" data-aria-en="Subject one third darker">−</button>
+        <div class="ring"><div class="wheel" id="wTarget" tabindex="0" role="group" aria-label="Pasos del sujeto respecto al fondo" data-aria-es="Pasos del sujeto respecto al fondo" data-aria-en="Subject stops relative to background"></div><span class="idx"></span></div>
+        <button type="button" data-w="4" data-d="1" aria-label="Sujeto un tercio más claro" data-aria-es="Sujeto un tercio más claro" data-aria-en="Subject one third brighter">+</button></div>
       <p class="note" id="oTargetTag" style="margin-top:8px"></p>
     </div>
   </div>
@@ -159,10 +174,10 @@ header .home{margin:0 0 14px;font-size:14px}header .home a{color:var(--muted)}
 .warn{border-left:3px solid var(--acc);padding-left:10px}
 </style>
 <section>
-  <div class="step"><span>4</span><h2>Cómo ajustar el flash</h2></div>
+  <div class="step"><span>4</span><h2><span data-lang="es">Cómo ajustar el flash</span><span data-lang="en">How to set the flash</span></h2></div>
   <div class="card" aria-live="polite">
     <div>
-      <span class="cap">Diafragma en el objetivo</span>
+      <span class="cap"><span data-lang="es">Diafragma en el objetivo</span><span data-lang="en">Aperture on the lens</span></span>
       <div class="big" id="oLensOut"></div>
       <p class="note" id="oRise" style="margin-top:10px"></p>
     </div>
@@ -171,8 +186,8 @@ header .home{margin:0 0 14px;font-size:14px}header .home a{color:var(--muted)}
       <div class="legend"><span class="a" id="legA"></span><span class="f" id="legF"></span></div>
     </div>
     <div class="tiles">
-      <div class="tile"><span class="cap">Flash automático</span><b id="oAuto"></b><small id="oAutoSub"></small><b class="alt" id="oAutoIso"></b><small id="oAutoIsoSub"></small></div>
-      <div class="tile"><span class="cap">Flash manual</span><b id="oPow"></b><small id="oPowSub"></small><b class="alt" id="oCalc"></b><small id="oCalcSub"></small></div>
+      <div class="tile"><span class="cap"><span data-lang="es">Flash automático</span><span data-lang="en">Automatic flash</span></span><b id="oAuto"></b><small id="oAutoSub"></small><b class="alt" id="oAutoIso"></b><small id="oAutoIsoSub"></small></div>
+      <div class="tile"><span class="cap"><span data-lang="es">Flash manual</span><span data-lang="en">Manual flash</span></span><b id="oPow"></b><small id="oPowSub"></small><b class="alt" id="oCalc"></b><small id="oCalcSub"></small></div>
     </div>
     <p class="note warn" id="oWarn"></p>
   </div>
@@ -189,19 +204,19 @@ details summary{cursor:pointer;font:600 16px/1.3 var(--head)}
 input[type=range]{width:100%;height:36px;margin:4px 0 0;accent-color:var(--acc)}
 </style>
 <details class="card" id="manual" style="display:block">
-  <summary>Datos del flash en manual</summary>
+  <summary><span data-lang="es">Datos del flash en manual</span><span data-lang="en">Flash data for manual</span></summary>
   <div class="man">
-    <label for="gn" class="wide"><span class="cap">Número guía</span><input type="number" id="gn" min="1" max="200" step="1" inputmode="decimal"></label>
+    <label for="gn" class="wide"><span class="cap"><span data-lang="es">Número guía</span><span data-lang="en">Guide number</span></span><input type="number" id="gn" min="1" max="200" step="1" inputmode="decimal"></label>
     <div class="wide">
-      <div class="row"><label class="cap" for="dist">Distancia al sujeto</label><span class="val" id="oDist"></span></div>
+      <div class="row"><label class="cap" for="dist"><span data-lang="es">Distancia al sujeto</span><span data-lang="en">Distance to subject</span></label><span class="val" id="oDist"></span></div>
       <input type="range" id="dist" min="0.5" max="10" step="0.25">
     </div>
   </div>
   <p class="note" id="oPowNote" style="margin-top:10px"></p>
-  <p class="note" style="margin-top:8px">El número guía se introduce en metros y para ISO 100.</p>
+  <p class="note" style="margin-top:8px"><span data-lang="es">El número guía se introduce en metros y para ISO 100.</span><span data-lang="en">Enter the guide number in metres, for ISO 100.</span></p>
 </details>
 
-<p class="note">Mide sin flash, en incidente desde la posición del sujeto o con la cámara. En automático, el sensor del flash corta el destello cuando el sujeto ha recibido la luz justa para el diafragma y la ISO que le indicas: si le dices un diafragma más abierto o una ISO más alta que los reales, da menos luz, justo los pasos de relleno que has elegido. Si tu flash no tiene ese diafragma entre sus modos automáticos, usa la ISO; cada tercio de diferencia es un tercio más o menos de relleno.</p>
+<p class="note"><span data-lang="es">Mide sin flash, en incidente desde la posición del sujeto o con la cámara. En automático, el sensor del flash corta el destello cuando el sujeto ha recibido la luz justa para el diafragma y la ISO que le indicas: si le dices un diafragma más abierto o una ISO más alta que los reales, da menos luz, justo los pasos de relleno que has elegido. Si tu flash no tiene ese diafragma entre sus modos automáticos, usa la ISO; cada tercio de diferencia es un tercio más o menos de relleno.</span><span data-lang="en">Meter without flash, incident from the subject’s position or with the camera. In automatic, the flash sensor cuts the burst when the subject has received just enough light for the aperture and ISO you set on it: tell it a wider aperture or a higher ISO than the real ones and it gives less light, exactly the stops of fill you chose. If your flash does not offer that aperture among its automatic modes, use the ISO; each third of difference is a third more or less fill.</span></p>
 
 </main>
 
@@ -220,21 +235,25 @@ const DEF={mode:'a',amb:21,lens:21,shadow:15,ratio:-5,target:-2,gn:20,iso:100,di
 let S={...DEF};
 const $=id=>document.getElementById(id);
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
-const dec=(n,d=1)=>n.toFixed(d).replace('.',',');
+const EN=()=>document.documentElement.lang==='en';
+const L=(es,en)=>EN()?en:es;
+const dec=(n,d=1)=>EN()?n.toFixed(d):n.toFixed(d).replace('.',',');
+const fx=t=>EN()?t.replace(',','.'):t;
 // tercios de paso a texto: -5 -> "−1⅔"
 function thirds(t){const s=t<0?'−':t>0?'+':'',a=Math.abs(t),w=Math.floor(a/3),r=a%3;return s+((w||!r)?w:'')+['','⅓','⅔'][r]}
-function pasos(t){return thirds(t)+(Math.abs(t)===3?' paso':' pasos')}
+function pasos(t){return thirds(t)+(Math.abs(t)===3?L(' paso',' stop'):L(' pasos',' stops'))}
 // pasos de luz (f/1 = 0) a nombre de diafragma
-function fName(x){const k=Math.round(x*3);return(k<0||k>MAX)?null:'f/'+F[k]}
+function fName(x){const k=Math.round(x*3);return(k<0||k>MAX)?null:'f/'+fx(F[k])}
 // ISO nominal más cercana en tercios de paso
 const ISOS=[6,8,10,12,16,20,25,32,40,50,64,80,100,125,160,200,250,320,400,500,640,800,1000,1250,1600,2000,2500,3200,4000,5000,6400,8000,10000,12800];
 function isoName(v){if(!(v>=5&&v<=14000))return null;let b=ISOS[0];for(const x of ISOS)if(Math.abs(Math.log2(x/v))<Math.abs(Math.log2(b/v)))b=x;return b}
 
 // Anillos: una tira horizontal con encaje; el valor elegido queda sobre el índice rojo
 const wheels=[];
-function wheel(id,labels,get,set){
-  const el=$(id),n=labels.length;
-  el.innerHTML=labels.map((l,i)=>'<button type="button" tabindex="-1" data-i="'+i+'" aria-label="'+l.a+'">'+(l.big?l.t:'<i></i>')+'</button>').join('');
+function wheel(id,labelsFn,get,set){
+  const el=$(id),n=labelsFn().length;
+  const paint=()=>{el.innerHTML=labelsFn().map((l,i)=>'<button type="button" tabindex="-1" data-i="'+i+'" aria-label="'+l.a+'">'+(l.big?l.t:'<i></i>')+'</button>').join('')};
+  paint();
   el.addEventListener('scroll',()=>{if(el._raf)return;el._raf=requestAnimationFrame(()=>{el._raf=0;
     const i=clamp(Math.round(el.scrollLeft/W),0,n-1);if(i!==get()){set(i);render()}})},{passive:true});
   el.addEventListener('click',e=>{if(el._drag){el._drag=0;return}const b=e.target.closest('button');if(b)el.scrollTo({left:b.dataset.i*W,behavior:'smooth'})});
@@ -248,7 +267,7 @@ function wheel(id,labels,get,set){
     while(Math.abs(acc)>=100){const d=acc>0?1:-1;acc-=d*100;nudge(d)}},{passive:false});
   const nudge=d=>{set(clamp(get()+d,0,n-1));render()};
   el.addEventListener('keydown',e=>{const d=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;if(d){e.preventDefault();nudge(d)}});
-  wheels.push({el,get,nudge});
+  wheels.push({el,get,nudge,paint});
 }
 function syncWheels(){
   for(const w of wheels){
@@ -286,63 +305,63 @@ function render(){
   $('boxAmb').hidden=!a;$('boxRatio').hidden=!a;
   $('boxLens').hidden=a;$('boxShadow').hidden=a;$('boxTarget').hidden=a;
   syncWheels();
-  $('oAmb').textContent='f/'+F[S.amb];$('oLens').textContent='f/'+F[S.lens];$('oShadow').textContent='f/'+F[S.shadow];
-  $('oRatio').textContent=S.ratio===0?'igual':pasos(S.ratio);
-  $('oRatioTag').textContent=S.ratio>=-1?'El flash pasa a ser luz principal.':S.ratio>=-3?'El relleno se nota.':S.ratio>=-6?'El relleno queda natural.':'El relleno apenas se percibe.';
-  $('oTarget').textContent=S.target===0?'igual':pasos(S.target);
-  $('oTargetTag').textContent=S.target===0?'Sujeto y fondo quedan al mismo nivel.':S.target>=-3?'El sujeto conserva algo de sombra.':'El sujeto queda claramente más oscuro.';
+  $('oAmb').textContent='f/'+fx(F[S.amb]);$('oLens').textContent='f/'+fx(F[S.lens]);$('oShadow').textContent='f/'+fx(F[S.shadow]);
+  $('oRatio').textContent=S.ratio===0?L('igual','equal'):pasos(S.ratio);
+  $('oRatioTag').textContent=S.ratio>=-1?L('El flash pasa a ser luz principal.','The flash becomes the main light.'):S.ratio>=-3?L('El relleno se nota.','The fill shows.'):S.ratio>=-6?L('El relleno queda natural.','The fill looks natural.'):L('El relleno apenas se percibe.','The fill is barely noticeable.');
+  $('oTarget').textContent=S.target===0?L('igual','equal'):pasos(S.target);
+  $('oTargetTag').textContent=S.target===0?L('Sujeto y fondo quedan al mismo nivel.','Subject and background end up at the same level.'):S.target>=-3?L('El sujeto conserva algo de sombra.','The subject keeps some shadow.'):L('El sujeto queda claramente más oscuro.','The subject stays clearly darker.');
 
-  const r=calc(), lensTxt='f/'+F[a?S.amb:S.lens];
+  const r=calc(), lensTxt='f/'+fx(F[a?S.amb:S.lens]);
   $('oLensOut').textContent=lensTxt;
   let autoTxt, isoTxt='';
   if(!r.need){
-    autoTxt='No hace falta';
-    $('oRise').textContent='La sombra del sujeto ya alcanza ese nivel con la luz ambiente: no hace falta flash.';
+    autoTxt=L('No hace falta','Not needed');
+    $('oRise').textContent=L('La sombra del sujeto ya alcanza ese nivel con la luz ambiente: no hace falta flash.','The subject’s shadow already reaches that level with the ambient light: no flash needed.');
     $('oAutoSub').textContent='';$('oAutoIso').textContent='';$('oAutoIsoSub').textContent='';
   }else{
     $('oRise').textContent=a
-      ?'El de tu medida sin flash. El fondo queda como lo mediste y el sujeto gana '+dec(r.rise)+' EV con el destello.'
-      :'El que elegiste para el fondo. La sombra del sujeto sube '+dec(r.rise)+' EV con el destello.';
+      ?L('El de tu medida sin flash. El fondo queda como lo mediste y el sujeto gana '+dec(r.rise)+' EV con el destello.','Your reading without flash. The background stays as you metered it and the subject gains '+dec(r.rise)+' EV from the flash.')
+      :L('El que elegiste para el fondo. La sombra del sujeto sube '+dec(r.rise)+' EV con el destello.','The one you chose for the background. The subject’s shadow rises '+dec(r.rise)+' EV with the flash.');
     const fn=fName(r.flash);
-    autoTxt=fn||'Fuera de escala';
-    $('oAutoSub').textContent=fn?'Dile este diafragma al flash, con ISO '+S.iso+'.':'El flash no tiene un diafragma así; usa la ISO.';
+    autoTxt=fn||L('Fuera de escala','Off scale');
+    $('oAutoSub').textContent=fn?L('Dile este diafragma al flash, con ISO '+S.iso+'.','Set this aperture on the flash, with ISO '+S.iso+'.'):L('El flash no tiene un diafragma así; usa la ISO.','The flash has no such aperture; use the ISO.');
     const off=r.flash-(a?S.amb:S.lens)/3, iv=isoName(S.iso*Math.pow(2,-off));
     isoTxt=iv?'ISO '+iv:'';
-    $('oAutoIso').textContent=iv?'o ISO '+iv:'';
-    $('oAutoIsoSub').textContent=iv?'Dile esta ISO al flash, con '+lensTxt+' como diafragma.':'';
+    $('oAutoIso').textContent=iv?L('o ISO ','or ISO ')+iv:'';
+    $('oAutoIsoSub').textContent=iv?L('Dile esta ISO al flash, con '+lensTxt+' como diafragma.','Set this ISO on the flash, with '+lensTxt+' as the aperture.'):'';
   }
   $('oAuto').textContent=autoTxt;
   const pa=Math.round(r.shareA*100);
   $('barA').style.width=pa+'%';$('barF').style.width=(100-pa)+'%';
-  $('legA').textContent='Ambiente '+pa+' %';$('legF').textContent='Flash '+(100-pa)+' %';
+  $('legA').textContent=L('Ambiente ','Ambient ')+pa+' %';$('legF').textContent='Flash '+(100-pa)+' %';
   $('oWarn').textContent=a
-    ?(S.ratio>=-1?'Con esta proporción el flash pasa a ser luz principal y el sujeto gana '+dec(r.rise)+' EV: si no quieres que quede más claro que el fondo, cierra ese tanto el objetivo y el flash le seguirá.':'')
-    :(S.shadow>S.lens?'La lectura en el sujeto supera al diafragma del objetivo. Revisa las dos mediciones.':'');
+    ?(S.ratio>=-1?L('Con esta proporción el flash pasa a ser luz principal y el sujeto gana '+dec(r.rise)+' EV: si no quieres que quede más claro que el fondo, cierra ese tanto el objetivo y el flash le seguirá.','At this ratio the flash becomes the main light and the subject gains '+dec(r.rise)+' EV: if you do not want it brighter than the background, stop the lens down by that much and the flash will follow.'):'')
+    :(S.shadow>S.lens?L('La lectura en el sujeto supera al diafragma del objetivo. Revisa las dos mediciones.','The reading on the subject is above the lens aperture. Check both readings.'):'');
   $('oWarn').hidden=!$('oWarn').textContent;
 
   $('manual').open=S.open;
   if(document.activeElement!==$('gn'))$('gn').value=S.gn;
   $('iso').value=S.iso;$('dist').value=S.dist;
-  const dTxt=String(S.dist).replace('.',',')+' m';
+  const dTxt=(EN()?String(S.dist):String(S.dist).replace('.',','))+' m';
   $('oDist').textContent=dTxt;
-  let pow, sub='A '+dTxt+', con número guía '+S.gn+' e ISO '+S.iso, note='', dial='', dialSub='';
-  if(!r.need)pow='Apagado';
-  else if(!(S.gn>0)){pow='Falta dato';sub='Introduce el número guía abajo'}
+  let pow, sub=L('A '+dTxt+', con número guía '+S.gn+' e ISO '+S.iso,'At '+dTxt+', with guide number '+S.gn+' and ISO '+S.iso), note='', dial='', dialSub='';
+  if(!r.need)pow=L('Apagado','Off');
+  else if(!(S.gn>0)){pow=L('Falta dato','Missing data');sub=L('Introduce el número guía abajo','Enter the guide number below')}
   else{
     const Nf=Math.pow(2,r.flash/2), gnEff=S.gn*Math.sqrt(S.iso/100), p=Math.pow(Nf*S.dist/gnEff,2), reach=gnEff/Nf, lp=-Math.log2(p);
-    if(p>1.12){pow='No llega';note='A plena potencia el flash cubre hasta '+dec(reach)+' m con este relleno. Acércalo o abre el diafragma.'}
+    if(p>1.12){pow=L('No llega','Too weak');note=L('A plena potencia el flash cubre hasta '+dec(reach)+' m con este relleno. Acércalo o abre el diafragma.','At full power the flash reaches '+dec(reach)+' m with this fill. Move it closer or open the aperture.')}
     else{
       const k=clamp(Math.round(lp),0,8), off=lp-k;
       pow=k===0?'1/1':'1/'+Math.pow(2,k);
-      dial=fName(r.flash)||'';dialSub=dial?'Lo que debe marcar su calculadora frente a '+dTxt+', con ISO '+S.iso+'.':'';
-      note='A plena potencia cubriría hasta '+dec(reach)+' m.';
-      if(lp>8.4)note='El flash sobra incluso al mínimo. Aléjalo o usa un difusor.';
-      else if(Math.abs(off)>=0.25)note='El ajuste exacto queda '+dec(Math.abs(off))+' EV '+(off>0?'por debajo':'por encima')+' de esa fracción. '+note;
+      dial=fName(r.flash)||'';dialSub=dial?L('Lo que debe marcar su calculadora frente a '+dTxt+', con ISO '+S.iso+'.','What its calculator dial should show against '+dTxt+', with ISO '+S.iso+'.'):'';
+      note=L('A plena potencia cubriría hasta '+dec(reach)+' m.','At full power it would reach '+dec(reach)+' m.');
+      if(lp>8.4)note=L('El flash sobra incluso al mínimo. Aléjalo o usa un difusor.','The flash is too strong even at minimum. Move it back or use a diffuser.');
+      else if(Math.abs(off)>=0.25)note=L('El ajuste exacto queda '+dec(Math.abs(off))+' EV '+(off>0?'por debajo':'por encima')+' de esa fracción. ','The exact setting is '+dec(Math.abs(off))+' EV '+(off>0?'below':'above')+' that fraction. ')+note;
     }
   }
   $('oPow').textContent=pow;$('oPowSub').textContent=sub;$('oPowNote').textContent=note;
   $('oCalc').textContent=dial;$('oCalcSub').textContent=dialSub;
-  $('dLens').textContent='Objetivo '+lensTxt;$('dAuto').textContent='Auto: '+autoTxt+(isoTxt?' · '+isoTxt:'');$('dPow').textContent='Manual: '+pow;
+  $('dLens').textContent=L('Objetivo ','Lens ')+lensTxt;$('dAuto').textContent='Auto: '+autoTxt+(isoTxt?' · '+isoTxt:'');$('dPow').textContent='Manual: '+pow;
   try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
 }
 
@@ -351,8 +370,8 @@ function start(d){
   S={...DEF,...saved,...(d&&d.mode?d:{})};
   for(const k of['amb','lens','shadow'])S[k]=clamp(S[k]|0,0,MAX);
   S.ratio=clamp(S.ratio|0,-9,0);S.target=clamp(S.target|0,-6,0);
-  const fl=F.map((t,i)=>({t,a:'f/'+t,big:i%3===0}));
-  const st=lo=>Array.from({length:-lo+1},(_,j)=>({t:thirds(lo+j),a:pasos(lo+j),big:(lo+j)%3===0}));
+  const fl=()=>F.map((t,i)=>({t:fx(t),a:'f/'+fx(t),big:i%3===0}));
+  const st=lo=>()=>Array.from({length:-lo+1},(_,j)=>({t:thirds(lo+j),a:pasos(lo+j),big:(lo+j)%3===0}));
   wheel('wAmb',fl,()=>S.amb,i=>S.amb=i);
   wheel('wLens',fl,()=>S.lens,i=>S.lens=i);
   wheel('wShadow',fl,()=>S.shadow,i=>S.shadow=i);
@@ -366,9 +385,34 @@ function start(d){
   $('dist').addEventListener('input',e=>{S.dist=+e.target.value;render()});
   $('manual').addEventListener('toggle',()=>{S.open=$('manual').open;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}});
   window.claude?.hot?.snapshot(()=>S);
+  window.onLangChange=()=>{for(const w of wheels){w.paint();w.on=-1}render()};
   render();
 }
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+</script>
+<script>
+/* conmutador de idioma / language switch */
+(function(){
+  var KEY="pn-lang";
+  var META={
+    es:{ title:"Relleno con flash · Rafael Vida",
+         desc:"Flash de relleno con sincronización lenta, sin medir el destello: mides sin flash, eliges la proporción de relleno y te da el diafragma del objetivo, cómo engañar al sensor de un flash automático (diafragma o ISO) y la potencia en manual. Con modo para contraluz." },
+    en:{ title:"Fill flash · Rafael Vida",
+         desc:"Fill flash with slow sync, without metering the flash: meter without flash, choose the fill ratio, and it gives the lens aperture, how to trick the sensor of an automatic flash (aperture or ISO) and the power in manual. With a backlight mode." }
+  };
+  function apply(l){
+    document.documentElement.lang=l;
+    document.title=META[l].title;
+    var d=document.querySelector('meta[name="description"]'); if(d) d.setAttribute("content",META[l].desc);
+    [].forEach.call(document.querySelectorAll("[data-aria-"+l+"]"),function(e){ e.setAttribute("aria-label",e.getAttribute("data-aria-"+l)); });
+    [].forEach.call(document.querySelectorAll("[data-setlang]"),function(b){ var on=b.getAttribute("data-setlang")===l; b.classList.toggle("on",on); b.setAttribute("aria-pressed",on?"true":"false"); });
+    if(window.onLangChange) window.onLangChange(l);
+  }
+  [].forEach.call(document.querySelectorAll("[data-setlang]"),function(b){
+    b.addEventListener("click",function(){ var l=b.getAttribute("data-setlang"); try{ localStorage.setItem(KEY,l); }catch(e){} apply(l); });
+  });
+  apply(document.documentElement.lang==="en"?"en":"es");
+})();
 </script>
 <script>
 if('serviceWorker' in navigator) window.addEventListener('load',function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); });
