@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2064%2064%27%3E%3Crect%20width%3D%2764%27%20height%3D%2764%27%20rx%3D%2713%27%20fill%3D%27%230e1116%27%2F%3E%3Ccircle%20cx%3D%2732%27%20cy%3D%2732%27%20r%3D%2720%27%20fill%3D%27none%27%20stroke%3D%27%23e9b04b%27%20stroke-width%3D%275%27%2F%3E%3Cpath%20d%3D%27M35%2013%20L22%2035%20L31%2035%20L27%2051%20L42%2027%20L33%2027%20Z%27%20fill%3D%27%237db8ff%27%2F%3E%3C%2Fsvg%3E">
+<link rel="apple-touch-icon" href="icons/relleno-flash-180.png">
+<link rel="manifest" href="manifests/relleno-flash.webmanifest">
+<meta name="theme-color" content="#0e1116">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Relleno">
+<title>Relleno con flash · Rafael Vida</title>
+<meta name="author" content="Rafael Vida">
+<meta name="description" content="Flash de relleno con fotómetro de mano y sincronización lenta: mides sin flash, eliges la proporción de relleno y te da la lectura combinada que debe marcar el fotómetro, el diafragma para un flash automático y la potencia en manual. Con modo para contraluz.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Photographers">
+<meta property="og:title" content="Relleno con flash · Rafael Vida">
+<meta property="og:description" content="Mides sin flash, eliges cuánto relleno quieres y te dice qué debe marcar el fotómetro con el destello.">
+<meta property="og:url" content="https://lab.rafaelvida.com/relleno-flash.html">
+<link rel="canonical" href="https://lab.rafaelvida.com/relleno-flash.html">
+<meta property="og:image" content="https://lab.rafaelvida.com/og/flash.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="es_ES">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;700&family=Space+Grotesk:wght@600&display=swap">
+<style>
+/* Plan: mismo mundo que la herramienta de exposición larga. Fondo casi negro, tarjetas en pasos numerados, acento ámbar, etiquetas en mono y anillos de objetivo con índice rojo. Un solo tema, oscuro. */
+:root{color-scheme:dark;--bg:#0e1116;--card:#141920;--line:#252c36;--ink:#e9edf2;--muted:#8d97a5;--acc:#e9b04b;--idx:#ea5a3c;--fl:#7db8ff;--head:"Space Grotesk","Helvetica Neue",Arial,sans-serif;--body:"Inter","Helvetica Neue",Arial,sans-serif;--mono:"JetBrains Mono",ui-monospace,Menlo,monospace;--engr:"Barlow Condensed","Arial Narrow",sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:400 16px/1.45 var(--body);-webkit-text-size-adjust:100%}
+main{max-width:480px;margin:0 auto;padding:20px 16px 96px;display:flex;flex-direction:column;gap:22px}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:20px}
+.card>div{min-width:0}
+.cap{font:400 12px/1.2 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.val{font:400 15px/1.2 var(--mono);color:var(--ink);white-space:nowrap}
+.row{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.note{font-size:14px;color:var(--muted);margin:0}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+
+<style>
+h1{font:600 30px/1.1 var(--head);margin:0 0 8px;text-wrap:balance}
+header p{margin:0;color:var(--muted)}
+header .home{margin:0 0 14px;font-size:14px}header .home a{color:var(--muted)}
+.step{display:flex;align-items:center;gap:12px;margin:0 0 12px}
+.step span{flex:none;width:28px;height:28px;border-radius:50%;background:var(--acc);color:#16120a;font:700 14px/28px var(--mono);text-align:center}
+.step h2{font:600 20px/1.2 var(--head);margin:0}
+.chips{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.chips button{text-align:left;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:4px}
+.chips button b{font:600 16px/1.2 var(--head)}
+.chips button small{font-size:13px;line-height:1.3;color:var(--muted)}
+.chips button[aria-pressed="true"]{border-color:var(--acc);background:#2a2316}
+</style>
+<header>
+  <p class="home"><a href="index.html">← Laboratorio</a></p>
+  <h1>Relleno con flash</h1>
+  <p>Para medir con fotómetro de mano y sincronizar a 1/50. Mides sin flash, eliges cuánto relleno quieres y la página te dice qué debe marcar el fotómetro con el destello.</p>
+</header>
+
+<section>
+  <div class="step"><span>1</span><h2>Cómo es la luz</h2></div>
+  <div class="chips" role="group" aria-label="Situación de luz">
+    <button type="button" id="modeA" aria-pressed="true"><b>Luz de frente</b><small>El ambiente ilumina al sujeto y el flash suaviza las sombras</small></button>
+    <button type="button" id="modeB" aria-pressed="false"><b>Contraluz</b><small>Expones para el fondo y el flash levanta al sujeto</small></button>
+  </div>
+</section>
+
+<style>
+.dial{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;gap:10px;margin-top:10px}
+.dial>button{width:44px;height:44px;border-radius:50%;border:1px solid #38414d;background:transparent;font:400 22px/1 var(--body)}
+.dial>button:active{background:#1d232c}
+/* Anillo de objetivo: moleteado arriba, banda grabada, franja inferior con el índice */
+.ring{position:relative;height:96px;border-radius:14px;overflow:hidden;border:1px solid #000;
+  background:repeating-linear-gradient(90deg,#4b4f53 0 1px,transparent 1px 4px) top/100% 22px no-repeat,linear-gradient(#2a2c2f,#2a2c2f) bottom/100% 20px no-repeat,linear-gradient(#232527,#0a0a0b 45%,#131415)}
+.ring::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:1;background:linear-gradient(90deg,rgba(0,0,0,.9),rgba(0,0,0,0) 30%,rgba(0,0,0,0) 70%,rgba(0,0,0,.9)),linear-gradient(rgba(255,255,255,.07),rgba(255,255,255,0) 20%)}
+.ring .idx{position:absolute;left:50%;bottom:5px;z-index:2;transform:translateX(-50%);border:7px solid transparent;border-bottom:10px solid var(--idx);border-top:0;pointer-events:none}
+.wheel{display:flex;height:54px;margin-top:22px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;padding:0 calc(50% - 17px);scrollbar-width:none;touch-action:pan-x}
+.wheel::-webkit-scrollbar{display:none}
+.wheel:focus-visible{outline-offset:-3px}
+.wheel button{flex:0 0 34px;scroll-snap-align:center;border:0;background:none;padding:0;display:flex;align-items:center;justify-content:center;color:#9a9da1;font:500 27px/1 var(--engr);font-variant-numeric:tabular-nums;white-space:nowrap}
+.wheel button i{width:5px;height:5px;border-radius:50%;background:#8a8d91}
+.wheel button.on{color:var(--idx)}
+.wheel button.on i{background:var(--idx)}
+</style>
+<section>
+  <div class="step"><span>2</span><h2>Lo que mides sin flash</h2></div>
+  <div class="card">
+    <div id="boxAmb">
+      <div class="row"><span class="cap">Lectura del fotómetro</span><span class="val" id="oAmb"></span></div>
+      <div class="dial"><button type="button" data-w="0" data-d="-1" aria-label="Abrir un tercio de paso">−</button>
+        <div class="ring"><div class="wheel" id="wAmb" tabindex="0" role="group" aria-label="Lectura sin flash"></div><span class="idx"></span></div>
+        <button type="button" data-w="0" data-d="1" aria-label="Cerrar un tercio de paso">+</button></div>
+    </div>
+    <div id="boxLens" hidden>
+      <div class="row"><span class="cap">Diafragma del objetivo</span><span class="val" id="oLens"></span></div>
+      <div class="dial"><button type="button" data-w="1" data-d="-1" aria-label="Abrir un tercio de paso">−</button>
+        <div class="ring"><div class="wheel" id="wLens" tabindex="0" role="group" aria-label="Diafragma del objetivo"></div><span class="idx"></span></div>
+        <button type="button" data-w="1" data-d="1" aria-label="Cerrar un tercio de paso">+</button></div>
+      <p class="note" style="margin-top:8px">El que has elegido para exponer el fondo.</p>
+    </div>
+    <div id="boxShadow" hidden>
+      <div class="row"><span class="cap">Lectura en el sujeto</span><span class="val" id="oShadow"></span></div>
+      <div class="dial"><button type="button" data-w="2" data-d="-1" aria-label="Abrir un tercio de paso">−</button>
+        <div class="ring"><div class="wheel" id="wShadow" tabindex="0" role="group" aria-label="Lectura en la sombra del sujeto"></div><span class="idx"></span></div>
+        <button type="button" data-w="2" data-d="1" aria-label="Cerrar un tercio de paso">+</button></div>
+      <p class="note" style="margin-top:8px">Con la calota en la sombra del sujeto y apuntando a la cámara.</p>
+    </div>
+    <p class="note">Cifras en los pasos enteros y puntos en los tercios.</p>
+  </div>
+</section>
+
+<section>
+  <div class="step"><span>3</span><h2>Cuánto relleno quieres</h2></div>
+  <div class="card">
+    <div id="boxRatio">
+      <div class="row"><span class="cap">Flash respecto al ambiente</span><span class="val" id="oRatio"></span></div>
+      <div class="dial"><button type="button" data-w="3" data-d="-1" aria-label="Un tercio menos de flash">−</button>
+        <div class="ring"><div class="wheel" id="wRatio" tabindex="0" role="group" aria-label="Pasos del flash respecto al ambiente"></div><span class="idx"></span></div>
+        <button type="button" data-w="3" data-d="1" aria-label="Un tercio más de flash">+</button></div>
+      <p class="note" id="oRatioTag" style="margin-top:8px"></p>
+    </div>
+    <div id="boxTarget" hidden>
+      <div class="row"><span class="cap">Sujeto respecto al fondo</span><span class="val" id="oTarget"></span></div>
+      <div class="dial"><button type="button" data-w="4" data-d="-1" aria-label="Sujeto un tercio más oscuro">−</button>
+        <div class="ring"><div class="wheel" id="wTarget" tabindex="0" role="group" aria-label="Pasos del sujeto respecto al fondo"></div><span class="idx"></span></div>
+        <button type="button" data-w="4" data-d="1" aria-label="Sujeto un tercio más claro">+</button></div>
+      <p class="note" id="oTargetTag" style="margin-top:8px"></p>
+    </div>
+  </div>
+</section>
+
+<style>
+.big{font:700 44px/1 var(--mono);color:var(--acc);letter-spacing:-.02em;margin-top:8px}
+.big small{font-size:24px;margin-left:10px}
+.bar{display:flex;height:12px;border-radius:6px;overflow:hidden;background:var(--line)}
+.bar i{display:block;height:100%;transition:width .2s}
+.bar .a{background:var(--acc)}.bar .f{background:var(--fl)}
+.legend{display:flex;justify-content:space-between;font:400 13px/1.2 var(--mono);margin-top:8px}
+.legend .a{color:var(--acc)}.legend .f{color:var(--fl)}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{border:1px solid var(--line);border-top:2px solid var(--fl);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.tile b{font:700 22px/1.1 var(--mono);color:var(--fl)}
+.tile small{font-size:13px;line-height:1.3;color:var(--muted)}
+.warn{border-left:3px solid var(--acc);padding-left:10px}
+</style>
+<section>
+  <div class="step"><span>4</span><h2>Qué debe marcar el fotómetro</h2></div>
+  <div class="card" aria-live="polite">
+    <div>
+      <span class="cap">Lectura con el flash</span>
+      <div class="big" id="oMeter"></div>
+      <p class="note" id="oRise" style="margin-top:10px"></p>
+    </div>
+    <div>
+      <div class="bar" aria-hidden="true"><i class="a" id="barA"></i><i class="f" id="barF"></i></div>
+      <div class="legend"><span class="a" id="legA"></span><span class="f" id="legF"></span></div>
+    </div>
+    <div class="tiles">
+      <div class="tile"><span class="cap">Flash automático</span><b id="oAuto"></b><small>El diafragma que le indicas al flash</small></div>
+      <div class="tile"><span class="cap">Flash manual</span><b id="oPow"></b><small id="oPowSub"></small></div>
+    </div>
+    <p class="note warn" id="oWarn"></p>
+  </div>
+</section>
+
+<style>
+details summary{cursor:pointer;font:600 16px/1.3 var(--head)}
+.man{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+.man label{display:flex;flex-direction:column;gap:8px}
+.man input[type=number],.man select{height:46px;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:0 12px;font:400 17px var(--mono);color:var(--ink);width:100%}
+.man .wide{grid-column:1/-1}
+input[type=range]{width:100%;height:36px;margin:4px 0 0;accent-color:var(--acc)}
+</style>
+<details class="card" id="manual" style="display:block">
+  <summary>Datos del flash en manual</summary>
+  <div class="man">
+    <label for="gn"><span class="cap">Número guía</span><input type="number" id="gn" min="1" max="200" step="1" inputmode="decimal"></label>
+    <label for="iso"><span class="cap">Película, ISO</span><select id="iso"><option>25</option><option>50</option><option>100</option><option>200</option><option>400</option><option>800</option><option>1600</option></select></label>
+    <div class="wide">
+      <div class="row"><label class="cap" for="dist">Distancia al sujeto</label><span class="val" id="oDist"></span></div>
+      <input type="range" id="dist" min="0.5" max="10" step="0.25">
+    </div>
+  </div>
+  <p class="note" id="oPowNote" style="margin-top:10px"></p>
+  <p class="note" style="margin-top:8px">El número guía se introduce en metros y para ISO 100.</p>
+</details>
+
+<p class="note">Mide en incidente desde la posición del sujeto. El fotómetro en modo flash suma ambiente y destello durante el tiempo de sincronización, y por eso la lectura combinada es la que se compara.</p>
+
+</main>
+
+<style>
+.dock{position:fixed;left:0;right:0;bottom:0;z-index:5;background:rgba(14,17,22,.94);border-top:1px solid var(--line);padding:12px 16px;display:flex;justify-content:center;align-items:baseline;gap:14px;flex-wrap:wrap;font:400 13px/1.2 var(--mono);color:var(--muted)}
+.dock b{font-weight:700;font-size:17px;color:var(--acc)}
+</style>
+<div class="dock" aria-hidden="true"><b id="dMeter"></b><span id="dAuto"></span><span id="dPow"></span></div>
+
+<script>
+const F=['1','1,1','1,2','1,4','1,6','1,8','2','2,2','2,5','2,8','3,2','3,5','4','4,5','5','5,6','6,3','7,1','8','9','10','11','13','14','16','18','20','22','25','29','32','36','40','45','51','57','64'];
+const MAX=F.length-1, KEY='relleno-flash-v1', W=34;
+const DEF={mode:'a',amb:21,lens:21,shadow:15,ratio:-5,target:-2,gn:20,iso:100,dist:2,open:false};
+let S={...DEF};
+const $=id=>document.getElementById(id);
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+const dec=(n,d=1)=>n.toFixed(d).replace('.',',');
+// tercios de paso a texto: -5 -> "−1⅔"
+function thirds(t){const s=t<0?'−':t>0?'+':'',a=Math.abs(t),w=Math.floor(a/3),r=a%3;return s+((w||!r)?w:'')+['','⅓','⅔'][r]}
+function pasos(t){return thirds(t)+(Math.abs(t)===3?' paso':' pasos')}
+// pasos de luz (f/1 = 0) a nombre de diafragma
+function fName(x){const k=Math.round(x*3);return(k<0||k>MAX)?null:'f/'+F[k]}
+function fExact(x){let full=Math.floor(x+1e-9),t=Math.round((x-full)*10);if(t===10){full++;t=0}
+  if(full<0||full*3>MAX)return null;return{base:'f/'+F[full*3],tenth:t}}
+
+// Anillos: una tira horizontal con encaje; el valor elegido queda sobre el índice rojo
+const wheels=[];
+function wheel(id,labels,get,set){
+  const el=$(id),n=labels.length;
+  el.innerHTML=labels.map((l,i)=>'<button type="button" tabindex="-1" data-i="'+i+'" aria-label="'+l.a+'">'+(l.big?l.t:'<i></i>')+'</button>').join('');
+  el.addEventListener('scroll',()=>{if(el._raf)return;el._raf=requestAnimationFrame(()=>{el._raf=0;
+    const i=clamp(Math.round(el.scrollLeft/W),0,n-1);if(i!==get()){set(i);render()}})},{passive:true});
+  el.addEventListener('click',e=>{const b=e.target.closest('button');if(b)el.scrollTo({left:b.dataset.i*W,behavior:'smooth'})});
+  const nudge=d=>{set(clamp(get()+d,0,n-1));render()};
+  el.addEventListener('keydown',e=>{const d=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;if(d){e.preventDefault();nudge(d)}});
+  wheels.push({el,get,nudge});
+}
+function syncWheels(){
+  for(const w of wheels){
+    if(!w.el.offsetParent)continue;
+    const i=w.get();
+    if(Math.round(w.el.scrollLeft/W)!==i)w.el.scrollLeft=i*W;
+    if(w.on!==i){w.el.children[w.on]?.classList.remove('on');w.el.children[i].classList.add('on');w.on=i}
+  }
+}
+
+function calc(){
+  const r={};
+  if(S.mode==='a'){
+    const rs=S.ratio/3;
+    r.rise=Math.log2(1+Math.pow(2,rs));
+    r.meter=S.amb/3+r.rise;
+    r.flash=S.amb/3+rs;
+    r.shareA=1/(1+Math.pow(2,rs));
+    r.need=true;
+  }else{
+    const s=(S.shadow-S.lens)/3, t=S.target/3;
+    const Fl=Math.pow(2,t)-Math.pow(2,s);
+    r.need=Fl>1e-6;
+    r.meter=S.lens/3+t;
+    r.rise=t-s;
+    r.flash=r.need?S.lens/3+Math.log2(Fl):null;
+    r.shareA=r.need?Math.pow(2,s-t):1;
+  }
+  return r;
+}
+
+function render(){
+  const a=S.mode==='a';
+  $('modeA').setAttribute('aria-pressed',a);$('modeB').setAttribute('aria-pressed',!a);
+  $('boxAmb').hidden=!a;$('boxRatio').hidden=!a;
+  $('boxLens').hidden=a;$('boxShadow').hidden=a;$('boxTarget').hidden=a;
+  syncWheels();
+  $('oAmb').textContent='f/'+F[S.amb];$('oLens').textContent='f/'+F[S.lens];$('oShadow').textContent='f/'+F[S.shadow];
+  $('oRatio').textContent=S.ratio===0?'igual':pasos(S.ratio);
+  $('oRatioTag').textContent=S.ratio>=-1?'El flash pasa a ser luz principal.':S.ratio>=-3?'El relleno se nota.':S.ratio>=-6?'El relleno queda natural.':'El relleno apenas se percibe.';
+  $('oTarget').textContent=S.target===0?'igual':pasos(S.target);
+  $('oTargetTag').textContent=S.target===0?'Sujeto y fondo quedan al mismo nivel.':S.target>=-3?'El sujeto conserva algo de sombra.':'El sujeto queda claramente más oscuro.';
+
+  const r=calc(), ex=fExact(r.meter);
+  let meterTxt, autoTxt;
+  if(!r.need){
+    meterTxt='Sin flash';autoTxt='No hace falta';
+    $('oMeter').textContent=meterTxt;
+    $('oRise').textContent='La sombra del sujeto ya alcanza ese nivel con la luz ambiente.';
+  }else{
+    meterTxt=ex?ex.base+(ex.tenth?' +0,'+ex.tenth:''):'Fuera de escala';
+    $('oMeter').innerHTML=ex?ex.base+(ex.tenth?'<small>+0,'+ex.tenth+'</small>':''):'Fuera de escala';
+    $('oRise').textContent=a
+      ?'La lectura sube '+dec(r.rise)+' EV sobre la medición sin flash, y el sujeto recibe esa luz de más.'
+      :'La lectura sube '+dec(r.rise)+' EV sobre la medición sin flash en la sombra.';
+    autoTxt=fName(r.flash)||'Fuera de escala';
+  }
+  $('oAuto').textContent=autoTxt;
+  const pa=Math.round(r.shareA*100);
+  $('barA').style.width=pa+'%';$('barF').style.width=(100-pa)+'%';
+  $('legA').textContent='Ambiente '+pa+' %';$('legF').textContent='Flash '+(100-pa)+' %';
+  $('oWarn').textContent=a
+    ?(S.ratio>=-1?'Con esta proporción conviene cerrar medio paso o uno entero para no quemar al sujeto.':'')
+    :(S.shadow>S.lens?'La lectura en el sujeto supera al diafragma del objetivo. Revisa las dos mediciones.':'');
+  $('oWarn').hidden=!$('oWarn').textContent;
+
+  $('manual').open=S.open;
+  if(document.activeElement!==$('gn'))$('gn').value=S.gn;
+  $('iso').value=S.iso;$('dist').value=S.dist;
+  const dTxt=String(S.dist).replace('.',',')+' m';
+  $('oDist').textContent=dTxt;
+  let pow, sub='A '+dTxt+', con número guía '+S.gn+' e ISO '+S.iso, note='';
+  if(!r.need)pow='Apagado';
+  else if(!(S.gn>0)){pow='Falta dato';sub='Introduce el número guía abajo'}
+  else{
+    const Nf=Math.pow(2,r.flash/2), gnEff=S.gn*Math.sqrt(S.iso/100), p=Math.pow(Nf*S.dist/gnEff,2), reach=gnEff/Nf, lp=-Math.log2(p);
+    if(p>1.12){pow='No llega';note='A plena potencia el flash cubre hasta '+dec(reach)+' m con este relleno. Acércalo o abre el diafragma.'}
+    else{
+      const k=clamp(Math.round(lp),0,8), off=lp-k;
+      pow=k===0?'1/1':'1/'+Math.pow(2,k);
+      note='A plena potencia cubriría hasta '+dec(reach)+' m.';
+      if(lp>8.4)note='El flash sobra incluso al mínimo. Aléjalo o usa un difusor.';
+      else if(Math.abs(off)>=0.25)note='El ajuste exacto queda '+dec(Math.abs(off))+' EV '+(off>0?'por debajo':'por encima')+' de esa fracción. '+note;
+    }
+  }
+  $('oPow').textContent=pow;$('oPowSub').textContent=sub;$('oPowNote').textContent=note;
+  $('dMeter').textContent=meterTxt;$('dAuto').textContent='Auto: '+autoTxt;$('dPow').textContent='Manual: '+pow;
+  try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+}
+
+function start(d){
+  let saved={};try{saved=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){}
+  S={...DEF,...saved,...(d&&d.mode?d:{})};
+  for(const k of['amb','lens','shadow'])S[k]=clamp(S[k]|0,0,MAX);
+  S.ratio=clamp(S.ratio|0,-9,0);S.target=clamp(S.target|0,-6,0);
+  const fl=F.map((t,i)=>({t,a:'f/'+t,big:i%3===0}));
+  const st=lo=>Array.from({length:-lo+1},(_,j)=>({t:thirds(lo+j),a:pasos(lo+j),big:(lo+j)%3===0}));
+  wheel('wAmb',fl,()=>S.amb,i=>S.amb=i);
+  wheel('wLens',fl,()=>S.lens,i=>S.lens=i);
+  wheel('wShadow',fl,()=>S.shadow,i=>S.shadow=i);
+  wheel('wRatio',st(-9),()=>S.ratio+9,i=>S.ratio=i-9);
+  wheel('wTarget',st(-6),()=>S.target+6,i=>S.target=i-6);
+  document.querySelectorAll('.dial>button').forEach(b=>b.addEventListener('click',()=>wheels[+b.dataset.w].nudge(+b.dataset.d)));
+  $('modeA').addEventListener('click',()=>{S.mode='a';render()});
+  $('modeB').addEventListener('click',()=>{S.mode='b';render()});
+  $('gn').addEventListener('input',e=>{S.gn=parseFloat(e.target.value)||0;render()});
+  $('iso').addEventListener('change',e=>{S.iso=+e.target.value;render()});
+  $('dist').addEventListener('input',e=>{S.dist=+e.target.value;render()});
+  $('manual').addEventListener('toggle',()=>{S.open=$('manual').open;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}});
+  window.claude?.hot?.snapshot(()=>S);
+  render();
+}
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+</script>
+<script>
+if('serviceWorker' in navigator) window.addEventListener('load',function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); });
+</script>
+<script src="instalar.js" defer></script>
+</body>
+</html>
