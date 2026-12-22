@@ -63,6 +63,16 @@
   input[type=number],select,input[type=date]{font-family:var(--mono);font-size:14px;padding:7px 9px;border:1px solid var(--line);border-radius:5px;background:#0f1419;color:var(--ink);width:130px;color-scheme:dark}
   select{width:auto;max-width:100%}
   .controls>div{min-width:0;max-width:100%}
+  .place{flex:0 0 100%;margin:0}
+  .place .prow{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
+  .place input[type=search]{font-family:var(--mono);font-size:14px;padding:7px 9px;border:1px solid var(--line);border-radius:5px;background:#0f1419;color:var(--ink);flex:1 1 220px;max-width:420px;min-width:0}
+  .place a{font-size:13px;color:var(--ok)}
+  .place .pres{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+  .place .pres:empty{display:none}
+  .place .pres button{background:#0f1419;color:var(--ink);border:1px solid var(--line);border-radius:5px;padding:6px 10px;font-size:13px;text-align:left;cursor:pointer}
+  .place .pres button.on{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink);background:#26303b}
+  .place .pres button small{display:block;font-family:var(--mono);font-size:11px;color:var(--ink2)}
+  .place .phint{font-size:12px;color:var(--ink2);margin:6px 0 0;max-width:none}
   button{font-family:var(--sans);font-size:14px;font-weight:500;padding:8px 14px;border-radius:5px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer}
   button.ghost{background:transparent;color:var(--ink)}
   button.small{padding:4px 9px;font-size:12px}
@@ -191,6 +201,9 @@
     <div><label for="lon" data-i18n="lon"></label><input id="lon" type="number" step="0.0001" value="-8.4115"></div>
     <div><label for="target" data-i18n="target"></label><select id="target"><option value="deep" data-i18n="t_deep"></option><option value="planet" data-i18n="t_planet"></option><option value="wide" data-i18n="t_wide"></option></select></div>
     <button id="geo" class="ghost" type="button" data-i18n="geo"></button>
+    <form id="placef" class="place"><label for="place" data-i18n="place_l">Buscar un lugar</label>
+      <div class="prow"><input id="place" type="search" autocomplete="off" enterkeyhint="search"><button type="submit" class="ghost" data-i18n="place_go">Buscar</button><a id="maplink" target="_blank" rel="noopener" data-i18n="place_map">Ver el punto en Google Maps</a></div>
+      <div class="pres" id="placeres"></div><p class="phint" id="placemsg" data-i18n="place_hint"></p></form>
   </div>
 
   <div class="tabs" role="tablist">
@@ -321,6 +334,7 @@
     obs_note:'Cada vez que calculas, la previsión de la próxima noche queda congelada automáticamente, asociada a la fecha de esa noche (la del atardecer). Al día siguiente elige esa noche, indica cómo fue y guarda: la observación se empareja con la previsión de la víspera. Si no calculaste esa tarde, la observación solo actualiza el prior. El registro se guarda en este navegador; exporta el JSON si cambias de equipo.',
     snap_info:'Previsión congelada para la noche del {d} ({n} modelos, {h}).',no_snap:'No hay previsión congelada para la noche del {d}; la observación actualiza solo el prior.',obs_saved:'Observación guardada para la noche del {d}.',pending:'pendiente',
     h_method:'Método',method:'Para cada modelo se calcula el índice horario s y, en cada noche astronómica, la media del mejor tramo de 3 horas, s₃. La probabilidad de “noche útil” es <code>p_m = σ((s₃ − 58)/12)</code>. Prior climatológico π ~ Beta(a, b), inicial Beta(3.5, 6.5), actualizado con cada noche observada (a += y, b += 1 − y). Consenso por media ponderada en log‑odds y contracción hacia la climatología: <code>logit P = logit π + γ · (Σ w_m logit p_m / Σ w_m − logit π)</code>; P queda siempre entre π y el consenso de los modelos. Pesos <code>w_m ∝ Δ_m^(−0.5) · exp(0.7 · Σ log P_m(y_obs))</code>: el primer factor es un prior estructural que depende de la escala efectiva Δ_m de la fuente en el punto (paso de malla, degradado hacia la escala del modelo anfitrión a menos de 200 km del borde de un dominio limitado, y nunca menor que la distancia a la celda que devuelve la API); sin observaciones los pesos son ese prior. En las noches en que una fuente no tiene previsión congelada se le imputa la log‑verosimilitud media de las demás, de modo que una fuente recién añadida entra con peso neutro. La transparencia (AOD) procede de un único modelo de composición atmosférica (CAMS) y es común a todos; el viento a 250 hPa es propio de cada modelo cuando lo publica y, si no, el de IFS 0.25°; las diferencias entre modelos provienen de nubes, humedad y viento en superficie.',
+    place_l:'Buscar un lugar',place_go:'Buscar',place_map:'Ver el punto en Google Maps',place_wait:'Buscando…',place_none:'No encuentro ese lugar. Prueba con otro nombre o pega las coordenadas.',place_err:'El buscador no responde. Inténtalo de nuevo.',place_set:'Punto fijado en {n}.',place_pick:'Si no es ese, elige otro de la lista.',place_geo:'Punto fijado en tu posición.',k_cape:'cabo',k_beach:'playa',k_cliff:'acantilado',k_bay:'ensenada',k_light:'faro',k_view:'mirador',k_isle:'isla',k_peak:'cumbre',k_pass:'puerto de montaña',k_valley:'valle',k_water:'lago o embalse',k_obs:'observatorio',k_town:'población',k_place:'lugar',place_hint:'Escribe un pueblo, una cumbre o un mirador, o pega unas coordenadas o un enlace de Google Maps.',
     dl:'Descargando previsión…',dl_n:'Descargando {n} modelos en paralelo…',err:'Error: ',nopos:'Sin posición: ',geo_wait:'Obteniendo posición… (acepta el permiso si el navegador lo pide)',geo_denied:'Permiso de ubicación denegado. Actívalo en el candado de la barra de direcciones, o escribe las coordenadas a mano.',geo_denied_app:'Permiso de ubicación denegado para la app de pantalla de inicio. En iPhone: Ajustes → Privacidad y seguridad → Localización activada, y en “Sitios web de Safari” elige “Al usar la app”. Si sigue fallando, elimina el icono del escritorio y vuelve a añadirlo para que pida permiso de nuevo.',geo_timeout:'La posición tardó demasiado. Reintenta, o escribe las coordenadas a mano.',geo_unavail:'Posición no disponible en este dispositivo. Escribe las coordenadas a mano.',geo_insecure:'La geolocalización solo funciona con HTTPS (por ejemplo en GitHub Pages) o en localhost; abierta como archivo local el navegador la bloquea. Escribe las coordenadas a mano.',geo_unsupported:'Este navegador no ofrece geolocalización. Escribe las coordenadas a mano.',noaod:' · sin AOD, transparencia neutra',elev:'elevación',
     tonight:'Esta noche',tomorrow:'Mañana por la noche',no_night:'Sin noche astronómica en el intervalo',best_win:'mejor tramo',mean:'media',astro:'noche astronómica',moon:'Luna',illum:'iluminación',moon_up:'sobre el horizonte',moon_down:'bajo el horizonte',all_night:'toda la noche',dew:'rocío',
     exc:'Excelente',acc:'Aceptable',bad:'Malo',range:'rango',disp:'Dispersión entre modelos (esta noche)',agree_h:'Acuerdo alto',agree_m:'Acuerdo moderado',agree_l:'Desacuerdo',disp_note:'Desviación típica de las probabilidades de los modelos: incertidumbre epistémica.',
@@ -388,6 +402,7 @@
     obs_note:'Every time you compute, the forecast for the coming night is frozen automatically under the date of that night (the evening date). The next day pick that night, say how it went and save: the observation is paired with the previous evening’s forecast. If you did not compute that evening, the observation only updates the prior. The log is stored in this browser; export the JSON if you change device.',
     snap_info:'Forecast frozen for the night of {d} ({n} models, {h}).',no_snap:'No frozen forecast for the night of {d}; the observation only updates the prior.',obs_saved:'Observation saved for the night of {d}.',pending:'pending',
     h_method:'Method',method:'For each model the hourly index s is computed and, within each astronomical night, the mean of the best 3‑hour stretch, s₃. The probability of a “usable night” is <code>p_m = σ((s₃ − 58)/12)</code>. Climatological prior π ~ Beta(a, b), initially Beta(3.5, 6.5), updated with each observed night (a += y, b += 1 − y). Consensus as a weighted mean in log‑odds with shrinkage towards climatology: <code>logit P = logit π + γ · (Σ w_m logit p_m / Σ w_m − logit π)</code>; P always lies between π and the model consensus. Weights <code>w_m ∝ Δ_m^(−0.5) · exp(0.7 · Σ log P_m(y_obs))</code>: the first factor is a structural prior that depends on the effective scale Δ_m of the source at the point (grid spacing, degraded towards the scale of the host model within 200 km of the edge of a limited domain, and never smaller than the distance to the cell the API returns); with no observations the weights are that prior. On nights when a source has no frozen forecast it is assigned the mean log‑likelihood of the others, so a newly added source enters with neutral weight. Transparency (AOD) comes from a single atmospheric composition model (CAMS) shared by all; the 250 hPa wind is each model&#8217;s own when published and otherwise that of IFS 0.25°; model differences come from clouds, humidity and surface wind.',
+    place_l:'Search for a place',place_go:'Search',place_map:'See the point on Google Maps',place_wait:'Searching…',place_none:'I cannot find that place. Try another name or paste the coordinates.',place_err:'The search service is not responding. Try again.',place_set:'Point set at {n}.',place_pick:'If that is not it, choose another from the list.',place_geo:'Point set at your location.',k_cape:'headland',k_beach:'beach',k_cliff:'cliff',k_bay:'cove',k_light:'lighthouse',k_view:'viewpoint',k_isle:'island',k_peak:'summit',k_pass:'mountain pass',k_valley:'valley',k_water:'lake or reservoir',k_obs:'observatory',k_town:'town',k_place:'place',place_hint:'Type a town, a summit or a viewpoint, or paste coordinates or a Google Maps link.',
     dl:'Downloading forecast…',dl_n:'Downloading {n} models in parallel…',err:'Error: ',nopos:'No position: ',geo_wait:'Getting position… (accept the permission prompt if shown)',geo_denied:'Location permission denied. Enable it from the padlock in the address bar, or type the coordinates.',geo_denied_app:'Location permission denied for the home-screen app. On iPhone: Settings → Privacy & Security → Location Services on, and under “Safari Websites” choose “While Using the App”. If it still fails, remove the home-screen icon and add it again so the prompt reappears.',geo_timeout:'Position took too long. Retry, or type the coordinates.',geo_unavail:'Position unavailable on this device. Type the coordinates.',geo_insecure:'Geolocation only works over HTTPS (e.g. GitHub Pages) or on localhost; browsers block it for local files. Type the coordinates.',geo_unsupported:'This browser does not offer geolocation. Type the coordinates.',noaod:' · no AOD, neutral transparency',elev:'elevation',
     tonight:'Tonight',tomorrow:'Tomorrow night',no_night:'No astronomical night in range',best_win:'best stretch',mean:'mean',astro:'astronomical night',moon:'Moon',illum:'illumination',moon_up:'above horizon',moon_down:'below horizon',all_night:'all night',dew:'dew',
     exc:'Excellent',acc:'Acceptable',bad:'Poor',range:'range',disp:'Spread between models (tonight)',agree_h:'High agreement',agree_m:'Moderate agreement',agree_l:'Disagreement',disp_note:'Standard deviation of model probabilities: epistemic uncertainty.',
@@ -691,7 +706,7 @@ function moonName(phase,illum){
     if(!('geolocation' in navigator)){$('#st1').textContent=t('geo_unsupported');return;}
     if(!window.isSecureContext){$('#st1').textContent=t('geo_insecure');return;}
     $('#st1').textContent=t('geo_wait');
-    const ok=p=>{$('#lat').value=p.coords.latitude.toFixed(4);$('#lon').value=p.coords.longitude.toFixed(4);run1();B.ran=false;};
+    const ok=p=>{$('#lat').value=p.coords.latitude.toFixed(4);$('#lon').value=p.coords.longitude.toFixed(4);mapLink();$('#placeres').textContent='';$('#placemsg').textContent=t('place_geo');run1();B.ran=false;};
     const retry=()=>{ // segundo intento: watchPosition en alta precisión (necesario en apps de pantalla de inicio de iOS)
       let done=false; const fin=f=>{if(done)return; done=true; navigator.geolocation.clearWatch(id); f();};
       const id=navigator.geolocation.watchPosition(
@@ -706,6 +721,42 @@ function moonName(phase,illum){
   });
   $('#target').addEventListener('change',()=>{if(R1) run1(); if(B.ran) run2();});
 
+  /* ---------- buscador de lugares (el mismo de oleaje): tres catálogos sin clave, Open‑Meteo (GeoNames), Photon y Nominatim (OpenStreetMap);
+     también acepta coordenadas o un enlace de Google Maps. Se descartan tiendas, bares y calles; primero van los lugares naturales y los
+     miradores, luego las poblaciones, y dentro de cada grupo los más cercanos al punto actual. ---------- */
+  const mapLink=()=>{$('#maplink').href='https://www.google.com/maps?q='+(+$('#lat').value).toFixed(5)+','+(+$('#lon').value).toFixed(5);};
+  ['#lat','#lon'].forEach(id=>$(id).addEventListener('input',mapLink)); mapLink();
+  const PRAD=Math.PI/180;
+  function setPlace(lat,lon,name){$('#lat').value=(+lat).toFixed(4);$('#lon').value=(+lon).toFixed(4);mapLink();$('#placemsg').textContent=t('place_set',{n:name});B.ran=false;run1();}
+  const norm=x=>String(x||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+  const FEAT={cape:'k_cape',peninsula:'k_cape',beach:'k_beach',cliff:'k_cliff',bay:'k_bay',lighthouse:'k_light',viewpoint:'k_view',island:'k_isle',islet:'k_isle',peak:'k_peak',volcano:'k_peak',ridge:'k_peak',saddle:'k_pass',mountain_pass:'k_pass',valley:'k_valley',water:'k_water',lake:'k_water',observatory:'k_obs'};
+  const okKind=(k,v)=>k==='natural'||k==='place'||k==='boundary'||k==='mountain_pass'||(k==='man_made'&&(v==='lighthouse'||v==='observatory'))||(k==='tourism'&&v==='viewpoint');
+  const kindOf=(k,v)=>FEAT[v]?v:((k==='place'&&/^(city|town|village|hamlet)$/.test(v))?'town':'place');
+  async function findPlaces(q){const la=+$('#lat').value,lo=+$('#lon').value,out=[],eq=encodeURIComponent(q);
+    const add=(name,lat,lon,kind,where)=>{ if(name&&isFinite(+lat)&&isFinite(+lon)) out.push({name:String(name),lat:+lat,lon:+lon,kind,where}); };
+    const GN={CAPE:'cape',PT:'cape',PEN:'peninsula',BCH:'beach',CLF:'cliff',BAY:'bay',COVE:'bay',ISL:'island',ISLT:'islet',LTHSE:'lighthouse',MT:'peak',PK:'peak',MTS:'peak',HLL:'peak',PASS:'mountain_pass',VAL:'valley',LK:'lake',RSV:'lake'};
+    const res=await Promise.allSettled([
+      fetchJSON('https://geocoding-api.open-meteo.com/v1/search?name='+eq+'&count=6&language='+LANG+'&format=json',8000).then(d=>((d&&d.results)||[]).forEach(r=>add(r.name,r.latitude,r.longitude,GN[r.feature_code]||(/^PPL|^ADM/.test(r.feature_code||'')?'town':'place'),[r.admin3||r.admin2,r.admin1,r.country].filter(Boolean).join(', ')))),
+      fetchJSON('https://photon.komoot.io/api/?q='+eq+'&lat='+la.toFixed(3)+'&lon='+lo.toFixed(3)+'&limit=10',8000).then(d=>((d&&d.features)||[]).forEach(f=>{const p=f.properties||{},c=(f.geometry||{}).coordinates||[],k=p.osm_key,v=p.osm_value;
+        if(!okKind(k,v)) return; add(p.name,c[1],c[0],kindOf(k,v),[p.city||p.county,p.state,p.country].filter(Boolean).join(', '));})),
+      fetchJSON('https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=8&accept-language='+LANG+'&q='+eq,8000).then(o=>(Array.isArray(o)?o:[]).forEach(r=>{const p=String(r.display_name||'').split(', '),c=r.category||r.class,v=r.type,ad=r.address||{};
+        if(!okKind(c,v)) return; add(r.name||p[0],r.lat,r.lon,kindOf(c,v),[ad.municipality||ad.city||ad.town||ad.village||ad.county,ad.state,ad.country].filter(Boolean).join(', '));}))
+    ]);
+    if(res.every(r=>r.status==='rejected')) throw new Error('geo');
+    const nq=norm(q); out.forEach(p=>{const n=norm(p.name); p.m=n===nq?0:(n.includes(nq)||nq.includes(n))?1:2; p.c=FEAT[p.kind]?0:p.kind==='town'?1:2; p.d=Math.hypot((p.lat-la)*111.32,(p.lon-lo)*111.32*Math.cos(la*PRAD));});
+    out.sort((x,y)=>(x.m>1)-(y.m>1)||x.c-y.c||x.m-y.m||x.d-y.d);
+    const keep=[]; out.forEach(p=>{ if(!keep.some(k=>norm(k.name)===norm(p.name)&&Math.hypot((k.lat-p.lat)*111.32,(k.lon-p.lon)*111.32*Math.cos(p.lat*PRAD))<2)) keep.push(p); });
+    return keep.slice(0,8);}
+  $('#placef').addEventListener('submit',async ev=>{ev.preventDefault(); const q=$('#place').value.trim(), res=$('#placeres'), msg=$('#placemsg'); if(!q) return; res.textContent='';
+    const m=q.match(/(-?\d{1,2}\.\d+)\s*,\s*(-?\d{1,3}\.\d+)/); if(m&&Math.abs(+m[1])<=90&&Math.abs(+m[2])<=180){setPlace(m[1],m[2],(+m[1]).toFixed(4)+', '+(+m[2]).toFixed(4));return;}
+    msg.textContent=t('place_wait');
+    try{const L=await findPlaces(q); if(!L.length){msg.textContent=t('place_none');return;}
+      /* se listan todos; el primero se aplica ya y queda marcado, y los demás sirven para cambiar */
+      const full=p=>{const w=(p.where||'').split(', ')[0]; return w&&norm(w)!==norm(p.name)?p.name+', '+w:p.name;};
+      const pick=(p,b)=>{[...res.children].forEach(x=>x.classList.toggle('on',x===b)); setPlace(p.lat,p.lon,full(p)); if(L.length>1) msg.textContent+=' '+t('place_pick');};
+      L.forEach((p,i)=>{const b=document.createElement('button'); b.type='button'; b.textContent=p.name; const sm=document.createElement('small'); sm.textContent=[t(FEAT[p.kind]||(p.kind==='town'?'k_town':'k_place')),p.where].filter(Boolean).join(' · '); b.appendChild(sm); b.addEventListener('click',()=>pick(p,b)); res.appendChild(b); if(i===0) pick(p,b);});
+    }catch(e){msg.textContent=t('place_err');}
+  });
   /* ===== pestaña 1 ===== */
   let R1=null;
   function buildRows(H,aodM,lat,lon,target,limit,jetM){const now=Date.now(), rows=[];
