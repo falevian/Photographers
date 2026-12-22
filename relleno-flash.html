@@ -81,7 +81,7 @@ header .home{margin:0 0 14px;font-size:14px;display:flex;justify-content:space-b
 <header>
   <p class="home"><a href="index.html"><span data-lang="es">← Laboratorio</span><span data-lang="en">← Lab</span></a><span class="idioma" role="group" aria-label="Idioma / Language"><button type="button" data-setlang="es" aria-pressed="true">ES</button><button type="button" data-setlang="en" aria-pressed="false">EN</button></span></p>
   <h1><span data-lang="es">Relleno con flash</span><span data-lang="en">Fill flash</span></h1>
-  <p><span data-lang="es">Para sincronizar a 1/50. Mides sin flash con la cámara o el fotómetro, eliges cuánto relleno quieres y la página te dice cómo ajustar el flash, en automático o en manual. No hace falta medir el destello.</span><span data-lang="en">For syncing at 1/50. Meter without flash with the camera or a light meter, choose how much fill you want, and the page tells you how to set the flash, in automatic or in manual. There is no need to meter the flash itself.</span></p>
+  <p><span data-lang="es">Eliges la velocidad de sincronización de tu cámara (1/50 en las Leica de película), mides sin flash con la cámara o el fotómetro, eliges cuánto relleno quieres y la página te dice cómo ajustar el flash, en automático o en manual. No hace falta medir el destello.</span><span data-lang="en">Choose your camera’s flash sync speed (1/50 on film Leicas), meter without flash with the camera or a light meter, choose how much fill you want, and the page tells you how to set the flash, in automatic or in manual. There is no need to meter the flash itself.</span></p>
 </header>
 
 <section>
@@ -134,6 +134,8 @@ header .home{margin:0 0 14px;font-size:14px;display:flex;justify-content:space-b
       <p class="note" style="margin-top:8px"><span data-lang="es">Con la calota en la sombra del sujeto y apuntando a la cámara.</span><span data-lang="en">With the dome in the subject’s shadow, pointing at the camera.</span></p>
     </div>
     <p class="note"><span data-lang="es">Cifras en los pasos enteros y puntos en los tercios.</span><span data-lang="en">Figures on full stops and dots on thirds.</span></p>
+    <label class="film" for="sync"><span class="cap"><span data-lang="es">Velocidad de sincronización</span><span data-lang="en">Flash sync speed</span></span><select id="sync"><option value="30">1/30</option><option value="50">1/50</option><option value="60">1/60</option><option value="90">1/90</option><option value="125">1/125</option><option value="180">1/180</option><option value="200">1/200</option><option value="250">1/250</option><option value="500">1/500</option></select></label>
+    <p class="note" id="oSync"></p>
     <label class="film" for="iso"><span class="cap"><span data-lang="es">Película, ISO</span><span data-lang="en">Film, ISO</span></span><select id="iso"><option>25</option><option>50</option><option>100</option><option>200</option><option>400</option><option>800</option><option>1600</option></select></label>
   </div>
 </section>
@@ -231,7 +233,8 @@ input[type=range]{width:100%;height:36px;margin:4px 0 0;accent-color:var(--acc)}
 <script>
 const F=['1','1,1','1,2','1,4','1,6','1,8','2','2,2','2,5','2,8','3,2','3,5','4','4,5','5','5,6','6,3','7,1','8','9','10','11','13','14','16','18','20','22','25','29','32','36','40','45','51','57','64'];
 const MAX=F.length-1, KEY='relleno-flash-v1', W=34;
-const DEF={mode:'a',amb:21,lens:21,shadow:15,ratio:-5,target:-2,gn:20,iso:100,dist:2,open:false};
+const DEF={mode:'a',amb:21,lens:21,shadow:15,ratio:-5,target:-2,gn:20,iso:100,dist:2,open:false,sync:50};
+const SYNCS=[30,50,60,90,125,180,200,250,500];
 let S={...DEF};
 const $=id=>document.getElementById(id);
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
@@ -341,7 +344,8 @@ function render(){
 
   $('manual').open=S.open;
   if(document.activeElement!==$('gn'))$('gn').value=S.gn;
-  $('iso').value=S.iso;$('dist').value=S.dist;
+  $('iso').value=S.iso;$('dist').value=S.dist;$('sync').value=S.sync;
+  $('oSync').textContent=L('Mide sin flash a 1/'+S.sync+', la velocidad a la que vas a disparar. Si la cambias, las lecturas de arriba se desplazan lo que corresponde; la luz del flash no depende de la velocidad.','Meter without flash at 1/'+S.sync+', the speed you will shoot at. If you change it, the readings above shift accordingly; the flash light does not depend on the shutter speed.');
   const dTxt=(EN()?String(S.dist):String(S.dist).replace('.',','))+' m';
   $('oDist').textContent=dTxt;
   let pow, sub=L('A '+dTxt+', con número guía '+S.gn+' e ISO '+S.iso,'At '+dTxt+', with guide number '+S.gn+' and ISO '+S.iso), note='', dial='', dialSub='';
@@ -361,7 +365,7 @@ function render(){
   }
   $('oPow').textContent=pow;$('oPowSub').textContent=sub;$('oPowNote').textContent=note;
   $('oCalc').textContent=dial;$('oCalcSub').textContent=dialSub;
-  $('dLens').textContent=L('Objetivo ','Lens ')+lensTxt;$('dAuto').textContent='Auto: '+autoTxt+(isoTxt?' · '+isoTxt:'');$('dPow').textContent='Manual: '+pow;
+  $('dLens').textContent=L('Objetivo ','Lens ')+lensTxt+' · 1/'+S.sync;$('dAuto').textContent='Auto: '+autoTxt+(isoTxt?' · '+isoTxt:'');$('dPow').textContent='Manual: '+pow;
   try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
 }
 
@@ -369,7 +373,7 @@ function start(d){
   let saved={};try{saved=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){}
   S={...DEF,...saved,...(d&&d.mode?d:{})};
   for(const k of['amb','lens','shadow'])S[k]=clamp(S[k]|0,0,MAX);
-  S.ratio=clamp(S.ratio|0,-9,0);S.target=clamp(S.target|0,-6,0);
+  S.ratio=clamp(S.ratio|0,-9,0);S.target=clamp(S.target|0,-6,0);if(!SYNCS.includes(+S.sync))S.sync=50;
   const fl=()=>F.map((t,i)=>({t:fx(t),a:'f/'+fx(t),big:i%3===0}));
   const st=lo=>()=>Array.from({length:-lo+1},(_,j)=>({t:thirds(lo+j),a:pasos(lo+j),big:(lo+j)%3===0}));
   wheel('wAmb',fl,()=>S.amb,i=>S.amb=i);
@@ -382,6 +386,9 @@ function start(d){
   $('modeB').addEventListener('click',()=>{S.mode='b';render()});
   $('gn').addEventListener('input',e=>{S.gn=parseFloat(e.target.value)||0;render()});
   $('iso').addEventListener('change',e=>{S.iso=+e.target.value;render()});
+  // otra velocidad, misma escena: las lecturas sin flash se desplazan en tercios de paso
+  $('sync').addEventListener('change',e=>{const v=+e.target.value,d=Math.round(3*Math.log2(v/S.sync));
+    for(const k of['amb','lens','shadow'])S[k]=clamp(S[k]-d,0,MAX);S.sync=v;render()});
   $('dist').addEventListener('input',e=>{S.dist=+e.target.value;render()});
   $('manual').addEventListener('toggle',()=>{S.open=$('manual').open;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}});
   window.claude?.hot?.snapshot(()=>S);
