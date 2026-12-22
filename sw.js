@@ -1,10 +1,10 @@
-/* Para usar sin cobertura las herramientas de campo (exposición larga) y la de revelado.
+/* Para usar sin cobertura las herramientas de campo (exposición larga, relleno con flash) y la de revelado.
    Solo se ocupa de esas páginas, de sus iconos y de las tipografías que cargan;
    todo lo demás del sitio pasa de largo, sin tocar.
 
    Las páginas se piden primero a la red, para que siempre salga la última versión
    cuando hay conexión, y se sirven de la copia guardada cuando no la hay. */
-const CACHE = 'campo-v3';
+const CACHE = 'campo-v4';
 const PAGINAS = [
   'exposicion-larga.html',
   'manual-exposicion-larga.html',
@@ -13,11 +13,13 @@ const PAGINAS = [
   'revelado-hc110.html',
   'recomendador-revelador.html',
   'revelado-datos.js',
+  'relleno-flash.html',
   'icons/exposicion-larga-180.png',
   'icons/manual-exposicion-larga-180.png',
   'icons/reciprocidad-180.png',
   'icons/filtro-temporal-180.png',
-  'icons/revelado-hc110-180.png'
+  'icons/revelado-hc110-180.png',
+  'icons/relleno-flash-180.png'
 ];
 const RUTAS = PAGINAS.map(p => new URL(p, self.location).pathname);
 
