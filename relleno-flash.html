@@ -13,11 +13,11 @@
 <meta name="apple-mobile-web-app-title" content="Relleno">
 <title>Relleno con flash · Rafael Vida</title>
 <meta name="author" content="Rafael Vida">
-<meta name="description" content="Flash de relleno con fotómetro de mano y sincronización lenta: mides sin flash, eliges la proporción de relleno y te da la lectura combinada que debe marcar el fotómetro, el diafragma para un flash automático y la potencia en manual. Con modo para contraluz.">
+<meta name="description" content="Flash de relleno con fotómetro de mano y sincronización lenta: mides sin flash, eliges la proporción de relleno y te da el diafragma del objetivo, cómo engañar al sensor de un flash automático (diafragma o ISO) y la potencia en manual. Con modo para contraluz.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Photographers">
 <meta property="og:title" content="Relleno con flash · Rafael Vida">
-<meta property="og:description" content="Mides sin flash, eliges cuánto relleno quieres y te dice qué debe marcar el fotómetro con el destello.">
+<meta property="og:description" content="Mides sin flash, eliges cuánto relleno quieres y te dice cómo ajustar el flash, en automático o en manual.">
 <meta property="og:url" content="https://lab.rafaelvida.com/relleno-flash.html">
 <link rel="canonical" href="https://lab.rafaelvida.com/relleno-flash.html">
 <meta property="og:image" content="https://lab.rafaelvida.com/og/flash.png">
@@ -66,7 +66,7 @@ header .home{margin:0 0 14px;font-size:14px}header .home a{color:var(--muted)}
 <header>
   <p class="home"><a href="index.html">← Laboratorio</a></p>
   <h1>Relleno con flash</h1>
-  <p>Para medir con fotómetro de mano y sincronizar a 1/50. Mides sin flash, eliges cuánto relleno quieres y la página te dice qué debe marcar el fotómetro con el destello.</p>
+  <p>Para sincronizar a 1/50. Mides sin flash con la cámara o el fotómetro, eliges cuánto relleno quieres y la página te dice cómo ajustar el flash, en automático o en manual. No hace falta medir el destello.</p>
 </header>
 
 <section>
@@ -118,6 +118,7 @@ header .home{margin:0 0 14px;font-size:14px}header .home a{color:var(--muted)}
       <p class="note" style="margin-top:8px">Con la calota en la sombra del sujeto y apuntando a la cámara.</p>
     </div>
     <p class="note">Cifras en los pasos enteros y puntos en los tercios.</p>
+    <label class="film" for="iso"><span class="cap">Película, ISO</span><select id="iso"><option>25</option><option>50</option><option>100</option><option>200</option><option>400</option><option>800</option><option>1600</option></select></label>
   </div>
 </section>
 
@@ -153,14 +154,15 @@ header .home{margin:0 0 14px;font-size:14px}header .home a{color:var(--muted)}
 .tile{border:1px solid var(--line);border-top:2px solid var(--fl);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:6px;min-width:0}
 .tile b{font:700 22px/1.1 var(--mono);color:var(--fl)}
 .tile small{font-size:13px;line-height:1.3;color:var(--muted)}
+.tile b.alt{font-size:18px;margin-top:6px}
 .warn{border-left:3px solid var(--acc);padding-left:10px}
 </style>
 <section>
-  <div class="step"><span>4</span><h2>Qué debe marcar el fotómetro</h2></div>
+  <div class="step"><span>4</span><h2>Cómo ajustar el flash</h2></div>
   <div class="card" aria-live="polite">
     <div>
-      <span class="cap">Lectura con el flash</span>
-      <div class="big" id="oMeter"></div>
+      <span class="cap">Diafragma en el objetivo</span>
+      <div class="big" id="oLensOut"></div>
       <p class="note" id="oRise" style="margin-top:10px"></p>
     </div>
     <div>
@@ -168,8 +170,8 @@ header .home{margin:0 0 14px;font-size:14px}header .home a{color:var(--muted)}
       <div class="legend"><span class="a" id="legA"></span><span class="f" id="legF"></span></div>
     </div>
     <div class="tiles">
-      <div class="tile"><span class="cap">Flash automático</span><b id="oAuto"></b><small>El diafragma que le indicas al flash</small></div>
-      <div class="tile"><span class="cap">Flash manual</span><b id="oPow"></b><small id="oPowSub"></small></div>
+      <div class="tile"><span class="cap">Flash automático</span><b id="oAuto"></b><small id="oAutoSub"></small><b class="alt" id="oAutoIso"></b><small id="oAutoIsoSub"></small></div>
+      <div class="tile"><span class="cap">Flash manual</span><b id="oPow"></b><small id="oPowSub"></small><b class="alt" id="oCalc"></b><small id="oCalcSub"></small></div>
     </div>
     <p class="note warn" id="oWarn"></p>
   </div>
@@ -181,13 +183,14 @@ details summary{cursor:pointer;font:600 16px/1.3 var(--head)}
 .man label{display:flex;flex-direction:column;gap:8px}
 .man input[type=number],.man select{height:46px;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:0 12px;font:400 17px var(--mono);color:var(--ink);width:100%}
 .man .wide{grid-column:1/-1}
+.film{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.film select{height:42px;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:0 12px;font:400 16px var(--mono);color:var(--ink)}
 input[type=range]{width:100%;height:36px;margin:4px 0 0;accent-color:var(--acc)}
 </style>
 <details class="card" id="manual" style="display:block">
   <summary>Datos del flash en manual</summary>
   <div class="man">
-    <label for="gn"><span class="cap">Número guía</span><input type="number" id="gn" min="1" max="200" step="1" inputmode="decimal"></label>
-    <label for="iso"><span class="cap">Película, ISO</span><select id="iso"><option>25</option><option>50</option><option>100</option><option>200</option><option>400</option><option>800</option><option>1600</option></select></label>
+    <label for="gn" class="wide"><span class="cap">Número guía</span><input type="number" id="gn" min="1" max="200" step="1" inputmode="decimal"></label>
     <div class="wide">
       <div class="row"><label class="cap" for="dist">Distancia al sujeto</label><span class="val" id="oDist"></span></div>
       <input type="range" id="dist" min="0.5" max="10" step="0.25">
@@ -197,15 +200,17 @@ input[type=range]{width:100%;height:36px;margin:4px 0 0;accent-color:var(--acc)}
   <p class="note" style="margin-top:8px">El número guía se introduce en metros y para ISO 100.</p>
 </details>
 
-<p class="note">Mide en incidente desde la posición del sujeto. El fotómetro en modo flash suma ambiente y destello durante el tiempo de sincronización, y por eso la lectura combinada es la que se compara.</p>
+<p class="note">Mide sin flash, en incidente desde la posición del sujeto o con la cámara. En automático, el sensor del flash corta el destello cuando el sujeto ha recibido la luz justa para el diafragma y la ISO que le indicas: si le dices un diafragma más abierto o una ISO más alta que los reales, da menos luz, justo los pasos de relleno que has elegido. Si tu flash no tiene ese diafragma entre sus modos automáticos, usa la ISO; cada tercio de diferencia es un tercio más o menos de relleno.</p>
 
 </main>
 
 <style>
 .dock{position:fixed;left:0;right:0;bottom:0;z-index:5;background:rgba(14,17,22,.94);border-top:1px solid var(--line);padding:12px 16px;display:flex;justify-content:center;align-items:baseline;gap:14px;flex-wrap:wrap;font:400 13px/1.2 var(--mono);color:var(--muted)}
 .dock b{font-weight:700;font-size:17px;color:var(--acc)}
+/* el botón de instalar del sitio, por encima de esta barra */
+.instalar-app{bottom:calc(76px + env(safe-area-inset-bottom,0px))!important}
 </style>
-<div class="dock" aria-hidden="true"><b id="dMeter"></b><span id="dAuto"></span><span id="dPow"></span></div>
+<div class="dock" aria-hidden="true"><b id="dLens"></b><span id="dAuto"></span><span id="dPow"></span></div>
 
 <script>
 const F=['1','1,1','1,2','1,4','1,6','1,8','2','2,2','2,5','2,8','3,2','3,5','4','4,5','5','5,6','6,3','7,1','8','9','10','11','13','14','16','18','20','22','25','29','32','36','40','45','51','57','64'];
@@ -220,8 +225,9 @@ function thirds(t){const s=t<0?'−':t>0?'+':'',a=Math.abs(t),w=Math.floor(a/3),
 function pasos(t){return thirds(t)+(Math.abs(t)===3?' paso':' pasos')}
 // pasos de luz (f/1 = 0) a nombre de diafragma
 function fName(x){const k=Math.round(x*3);return(k<0||k>MAX)?null:'f/'+F[k]}
-function fExact(x){let full=Math.floor(x+1e-9),t=Math.round((x-full)*10);if(t===10){full++;t=0}
-  if(full<0||full*3>MAX)return null;return{base:'f/'+F[full*3],tenth:t}}
+// ISO nominal más cercana en tercios de paso
+const ISOS=[6,8,10,12,16,20,25,32,40,50,64,80,100,125,160,200,250,320,400,500,640,800,1000,1250,1600,2000,2500,3200,4000,5000,6400,8000,10000,12800];
+function isoName(v){if(!(v>=5&&v<=14000))return null;let b=ISOS[0];for(const x of ISOS)if(Math.abs(Math.log2(x/v))<Math.abs(Math.log2(b/v)))b=x;return b}
 
 // Anillos: una tira horizontal con encaje; el valor elegido queda sobre el índice rojo
 const wheels=[];
@@ -277,26 +283,31 @@ function render(){
   $('oTarget').textContent=S.target===0?'igual':pasos(S.target);
   $('oTargetTag').textContent=S.target===0?'Sujeto y fondo quedan al mismo nivel.':S.target>=-3?'El sujeto conserva algo de sombra.':'El sujeto queda claramente más oscuro.';
 
-  const r=calc(), ex=fExact(r.meter);
-  let meterTxt, autoTxt;
+  const r=calc(), lensTxt='f/'+F[a?S.amb:S.lens];
+  $('oLensOut').textContent=lensTxt;
+  let autoTxt, isoTxt='';
   if(!r.need){
-    meterTxt='Sin flash';autoTxt='No hace falta';
-    $('oMeter').textContent=meterTxt;
-    $('oRise').textContent='La sombra del sujeto ya alcanza ese nivel con la luz ambiente.';
+    autoTxt='No hace falta';
+    $('oRise').textContent='La sombra del sujeto ya alcanza ese nivel con la luz ambiente: no hace falta flash.';
+    $('oAutoSub').textContent='';$('oAutoIso').textContent='';$('oAutoIsoSub').textContent='';
   }else{
-    meterTxt=ex?ex.base+(ex.tenth?' +0,'+ex.tenth:''):'Fuera de escala';
-    $('oMeter').innerHTML=ex?ex.base+(ex.tenth?'<small>+0,'+ex.tenth+'</small>':''):'Fuera de escala';
     $('oRise').textContent=a
-      ?'La lectura sube '+dec(r.rise)+' EV sobre la medición sin flash, y el sujeto recibe esa luz de más.'
-      :'La lectura sube '+dec(r.rise)+' EV sobre la medición sin flash en la sombra.';
-    autoTxt=fName(r.flash)||'Fuera de escala';
+      ?'El de tu medida sin flash. El fondo queda como lo mediste y el sujeto gana '+dec(r.rise)+' EV con el destello.'
+      :'El que elegiste para el fondo. La sombra del sujeto sube '+dec(r.rise)+' EV con el destello.';
+    const fn=fName(r.flash);
+    autoTxt=fn||'Fuera de escala';
+    $('oAutoSub').textContent=fn?'Dile este diafragma al flash, con ISO '+S.iso+'.':'El flash no tiene un diafragma así; usa la ISO.';
+    const off=r.flash-(a?S.amb:S.lens)/3, iv=isoName(S.iso*Math.pow(2,-off));
+    isoTxt=iv?'ISO '+iv:'';
+    $('oAutoIso').textContent=iv?'o ISO '+iv:'';
+    $('oAutoIsoSub').textContent=iv?'Dile esta ISO al flash, con '+lensTxt+' como diafragma.':'';
   }
   $('oAuto').textContent=autoTxt;
   const pa=Math.round(r.shareA*100);
   $('barA').style.width=pa+'%';$('barF').style.width=(100-pa)+'%';
   $('legA').textContent='Ambiente '+pa+' %';$('legF').textContent='Flash '+(100-pa)+' %';
   $('oWarn').textContent=a
-    ?(S.ratio>=-1?'Con esta proporción conviene cerrar medio paso o uno entero para no quemar al sujeto.':'')
+    ?(S.ratio>=-1?'Con esta proporción el flash pasa a ser luz principal y el sujeto gana '+dec(r.rise)+' EV: si no quieres que quede más claro que el fondo, cierra ese tanto el objetivo y el flash le seguirá.':'')
     :(S.shadow>S.lens?'La lectura en el sujeto supera al diafragma del objetivo. Revisa las dos mediciones.':'');
   $('oWarn').hidden=!$('oWarn').textContent;
 
@@ -305,7 +316,7 @@ function render(){
   $('iso').value=S.iso;$('dist').value=S.dist;
   const dTxt=String(S.dist).replace('.',',')+' m';
   $('oDist').textContent=dTxt;
-  let pow, sub='A '+dTxt+', con número guía '+S.gn+' e ISO '+S.iso, note='';
+  let pow, sub='A '+dTxt+', con número guía '+S.gn+' e ISO '+S.iso, note='', dial='', dialSub='';
   if(!r.need)pow='Apagado';
   else if(!(S.gn>0)){pow='Falta dato';sub='Introduce el número guía abajo'}
   else{
@@ -314,13 +325,15 @@ function render(){
     else{
       const k=clamp(Math.round(lp),0,8), off=lp-k;
       pow=k===0?'1/1':'1/'+Math.pow(2,k);
+      dial=fName(r.flash)||'';dialSub=dial?'Lo que debe marcar su calculadora frente a '+dTxt+', con ISO '+S.iso+'.':'';
       note='A plena potencia cubriría hasta '+dec(reach)+' m.';
       if(lp>8.4)note='El flash sobra incluso al mínimo. Aléjalo o usa un difusor.';
       else if(Math.abs(off)>=0.25)note='El ajuste exacto queda '+dec(Math.abs(off))+' EV '+(off>0?'por debajo':'por encima')+' de esa fracción. '+note;
     }
   }
   $('oPow').textContent=pow;$('oPowSub').textContent=sub;$('oPowNote').textContent=note;
-  $('dMeter').textContent=meterTxt;$('dAuto').textContent='Auto: '+autoTxt;$('dPow').textContent='Manual: '+pow;
+  $('oCalc').textContent=dial;$('oCalcSub').textContent=dialSub;
+  $('dLens').textContent='Objetivo '+lensTxt;$('dAuto').textContent='Auto: '+autoTxt+(isoTxt?' · '+isoTxt:'');$('dPow').textContent='Manual: '+pow;
   try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
 }
 
