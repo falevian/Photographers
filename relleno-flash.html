@@ -88,6 +88,7 @@ header .home{margin:0 0 14px;font-size:14px}header .home a{color:var(--muted)}
 .ring .idx{position:absolute;left:50%;bottom:5px;z-index:2;transform:translateX(-50%);border:7px solid transparent;border-bottom:10px solid var(--idx);border-top:0;pointer-events:none}
 .wheel{display:flex;height:54px;margin-top:22px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;padding:0 calc(50% - 17px);scrollbar-width:none;touch-action:pan-x}
 .wheel::-webkit-scrollbar{display:none}
+.wheel{cursor:grab}.wheel.grab{cursor:grabbing;user-select:none}
 .wheel:focus-visible{outline-offset:-3px}
 .wheel button{flex:0 0 34px;scroll-snap-align:center;border:0;background:none;padding:0;display:flex;align-items:center;justify-content:center;color:#9a9da1;font:500 27px/1 var(--engr);font-variant-numeric:tabular-nums;white-space:nowrap}
 .wheel button i{width:5px;height:5px;border-radius:50%;background:#8a8d91}
@@ -236,7 +237,15 @@ function wheel(id,labels,get,set){
   el.innerHTML=labels.map((l,i)=>'<button type="button" tabindex="-1" data-i="'+i+'" aria-label="'+l.a+'">'+(l.big?l.t:'<i></i>')+'</button>').join('');
   el.addEventListener('scroll',()=>{if(el._raf)return;el._raf=requestAnimationFrame(()=>{el._raf=0;
     const i=clamp(Math.round(el.scrollLeft/W),0,n-1);if(i!==get()){set(i);render()}})},{passive:true});
-  el.addEventListener('click',e=>{const b=e.target.closest('button');if(b)el.scrollTo({left:b.dataset.i*W,behavior:'smooth'})});
+  el.addEventListener('click',e=>{if(el._drag){el._drag=0;return}const b=e.target.closest('button');if(b)el.scrollTo({left:b.dataset.i*W,behavior:'smooth'})});
+  // Con ratón: arrastrar el anillo, o girar la rueda del ratón (un tercio por muesca)
+  let px=null,sl=0,acc=0;
+  el.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'||e.button!==0)return;px=e.clientX;sl=el.scrollLeft;el._drag=0;el.style.scrollSnapType='none';el.classList.add('grab');el.setPointerCapture(e.pointerId)});
+  el.addEventListener('pointermove',e=>{if(px===null)return;const dx=e.clientX-px;if(Math.abs(dx)>3)el._drag=1;el.scrollLeft=sl-dx});
+  const suelta=()=>{if(px===null)return;px=null;el.classList.remove('grab');const i=clamp(Math.round(el.scrollLeft/W),0,n-1);el.style.scrollSnapType='';el.scrollTo({left:i*W,behavior:'smooth'})};
+  el.addEventListener('pointerup',suelta);el.addEventListener('pointercancel',suelta);
+  el.addEventListener('wheel',e=>{if(Math.abs(e.deltaY)<=Math.abs(e.deltaX))return;e.preventDefault();acc+=e.deltaMode?e.deltaY*40:e.deltaY;
+    while(Math.abs(acc)>=100){const d=acc>0?1:-1;acc-=d*100;nudge(d)}},{passive:false});
   const nudge=d=>{set(clamp(get()+d,0,n-1));render()};
   el.addEventListener('keydown',e=>{const d=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;if(d){e.preventDefault();nudge(d)}});
   wheels.push({el,get,nudge});
