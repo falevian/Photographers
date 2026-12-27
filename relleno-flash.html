@@ -73,6 +73,7 @@ header .home{margin:0 0 14px;font-size:14px;display:flex;justify-content:space-b
 .step>span{flex:none;width:28px;height:28px;border-radius:50%;background:var(--acc);color:#16120a;font:700 14px/28px var(--mono);text-align:center}
 .step h2{font:600 20px/1.2 var(--head);margin:0}
 .chips{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.chips #modeC{grid-column:1/-1}
 .chips button{text-align:left;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:4px}
 .chips button b{font:600 16px/1.2 var(--head)}
 .chips button small{font-size:13px;line-height:1.3;color:var(--muted)}
@@ -89,6 +90,7 @@ header .home{margin:0 0 14px;font-size:14px;display:flex;justify-content:space-b
   <div class="chips" role="group" aria-label="Situación de luz" data-aria-es="Situación de luz" data-aria-en="Lighting situation">
     <button type="button" id="modeA" aria-pressed="true"><b><span data-lang="es">Luz de frente</span><span data-lang="en">Front light</span></b><small><span data-lang="es">El ambiente ilumina al sujeto y el flash suaviza las sombras</span><span data-lang="en">Ambient light falls on the subject and the flash softens the shadows</span></small></button>
     <button type="button" id="modeB" aria-pressed="false"><b><span data-lang="es">Contraluz</span><span data-lang="en">Backlight</span></b><small><span data-lang="es">Expones para el fondo y el flash levanta al sujeto</span><span data-lang="en">You expose for the background and the flash lifts the subject</span></small></button>
+    <button type="button" id="modeC" aria-pressed="false"><b><span data-lang="es">Noche</span><span data-lang="en">Night</span></b><small><span data-lang="es">El fondo manda en la cámara y tú pones el flash en manual: qué potencia según la distancia</span><span data-lang="en">The background sets the camera and you set the flash in manual: what power for the distance</span></small></button>
   </div>
 </section>
 
@@ -126,6 +128,14 @@ header .home{margin:0 0 14px;font-size:14px;display:flex;justify-content:space-b
         <button type="button" data-w="1" data-d="1" aria-label="Cerrar un tercio de paso" data-aria-es="Cerrar un tercio de paso" data-aria-en="Stop down one third of a stop">+</button></div>
       <p class="note" style="margin-top:8px"><span data-lang="es">El que has elegido para exponer el fondo.</span><span data-lang="en">The one you chose to expose the background.</span></p>
     </div>
+    <div id="boxNight" hidden>
+      <div class="row"><span class="cap"><span data-lang="es">Diafragma para el fondo</span><span data-lang="en">Aperture for the background</span></span><span class="val" id="oNap"></span></div>
+      <div class="dial"><button type="button" data-w="5" data-d="-1" aria-label="Abrir un tercio de paso" data-aria-es="Abrir un tercio de paso" data-aria-en="Open up one third of a stop">−</button>
+        <div class="ring"><div class="wheel" id="wNap" tabindex="0" role="group" aria-label="Diafragma para el fondo" data-aria-es="Diafragma para el fondo" data-aria-en="Aperture for the background"></div><span class="idx"></span></div>
+        <button type="button" data-w="5" data-d="1" aria-label="Cerrar un tercio de paso" data-aria-es="Cerrar un tercio de paso" data-aria-en="Stop down one third of a stop">+</button></div>
+      <p class="note" style="margin-top:8px"><span data-lang="es">Mide solo el fondo, con la cámara, y pon aquí la exposición con la que te gusta cómo queda.</span><span data-lang="en">Meter only the background, with the camera, and enter the exposure that gives the look you want.</span></p>
+    </div>
+    <label class="film" for="nspeed" id="boxNspeed" hidden><span class="cap"><span data-lang="es">Velocidad para el fondo</span><span data-lang="en">Shutter speed for the background</span></span><select id="nspeed"><option value="30">30 s</option><option value="15">15 s</option><option value="8">8 s</option><option value="4">4 s</option><option value="2">2 s</option><option value="1">1 s</option><option value="-2">1/2</option><option value="-4">1/4</option><option value="-8">1/8</option><option value="-15">1/15</option><option value="-30">1/30</option><option value="-50">1/50</option><option value="-60">1/60</option><option value="-125">1/125</option><option value="-250">1/250</option></select></label>
     <div id="boxShadow" hidden>
       <div class="row"><span class="cap"><span data-lang="es">Lectura en el sujeto</span><span data-lang="en">Reading on the subject</span></span><span class="val" id="oShadow"></span></div>
       <div class="dial"><button type="button" data-w="2" data-d="-1" aria-label="Abrir un tercio de paso" data-aria-es="Abrir un tercio de paso" data-aria-en="Open up one third of a stop">−</button>
@@ -136,13 +146,23 @@ header .home{margin:0 0 14px;font-size:14px;display:flex;justify-content:space-b
     <p class="note"><span data-lang="es">Cifras en los pasos enteros y puntos en los tercios.</span><span data-lang="en">Figures on full stops and dots on thirds.</span></p>
     <label class="film" for="sync"><span class="cap"><span data-lang="es">Velocidad de sincronización</span><span data-lang="en">Flash sync speed</span></span><select id="sync"><option value="30">1/30</option><option value="50">1/50</option><option value="60">1/60</option><option value="90">1/90</option><option value="125">1/125</option><option value="180">1/180</option><option value="200">1/200</option><option value="250">1/250</option><option value="500">1/500</option></select></label>
     <p class="note" id="oSync"></p>
-    <label class="film" for="iso"><span class="cap"><span data-lang="es">Película, ISO</span><span data-lang="en">Film, ISO</span></span><select id="iso"><option>25</option><option>50</option><option>100</option><option>200</option><option>400</option><option>800</option><option>1600</option></select></label>
+    <label class="film" for="iso"><span class="cap"><span data-lang="es">Película, ISO</span><span data-lang="en">Film, ISO</span></span><select id="iso"><option>25</option><option>50</option><option>100</option><option>200</option><option>400</option><option>800</option><option>1600</option><option>3200</option></select></label>
   </div>
 </section>
 
 <section>
-  <div class="step"><span>3</span><h2><span data-lang="es">Cuánto relleno quieres</span><span data-lang="en">How much fill you want</span></h2></div>
+  <div class="step"><span>3</span><h2><span id="h3day"><span data-lang="es">Cuánto relleno quieres</span><span data-lang="en">How much fill you want</span></span><span id="h3night" hidden><span data-lang="es">El sujeto y tu flash</span><span data-lang="en">The subject and your flash</span></span></h2></div>
   <div class="card">
+    <div id="boxFlash" hidden></div>
+    <div id="boxLevel" hidden>
+      <div class="row"><span class="cap"><span data-lang="es">Luz en el sujeto</span><span data-lang="en">Light on the subject</span></span><span class="val" id="oLevel"></span></div>
+      <div class="dial"><button type="button" data-w="6" data-d="-1" aria-label="Sujeto un tercio más oscuro" data-aria-es="Sujeto un tercio más oscuro" data-aria-en="Subject one third darker">−</button>
+        <div class="ring"><div class="wheel" id="wLevel" tabindex="0" role="group" aria-label="Pasos del sujeto respecto a la exposición normal" data-aria-es="Pasos del sujeto respecto a la exposición normal" data-aria-en="Subject stops relative to normal exposure"></div><span class="idx"></span></div>
+        <button type="button" data-w="6" data-d="1" aria-label="Sujeto un tercio más claro" data-aria-es="Sujeto un tercio más claro" data-aria-en="Subject one third brighter">+</button></div>
+      <p class="note" id="oLevelTag" style="margin-top:8px"></p>
+    </div>
+    <label class="film" for="namb" id="boxNamb" hidden><span class="cap"><span data-lang="es">Luz que ya le llega</span><span data-lang="en">Light already on it</span></span><select id="namb"><option value="0" data-es="Casi nada" data-en="Almost none"></option><option value="2" data-es="Algo: 2 pasos corta" data-en="Some: 2 stops under"></option><option value="1" data-es="Bastante: 1 paso corta" data-en="A lot: 1 stop under"></option></select></label>
+    <label class="film" for="pmin" id="boxPmin" hidden><span class="cap"><span data-lang="es">Potencia mínima del flash</span><span data-lang="en">Lowest flash power</span></span><select id="pmin"><option value="3">1/8</option><option value="4">1/16</option><option value="5">1/32</option><option value="6">1/64</option><option value="7">1/128</option><option value="8">1/256</option></select></label>
     <div id="boxRatio">
       <div class="row"><span class="cap"><span data-lang="es">Flash respecto al ambiente</span><span data-lang="en">Flash relative to ambient</span></span><span class="val" id="oRatio"></span></div>
       <div class="dial"><button type="button" data-w="3" data-d="-1" aria-label="Un tercio menos de flash" data-aria-es="Un tercio menos de flash" data-aria-en="One third less flash">−</button>
@@ -174,10 +194,40 @@ header .home{margin:0 0 14px;font-size:14px;display:flex;justify-content:space-b
 .tile small{font-size:13px;line-height:1.3;color:var(--muted)}
 .tile b.alt{font-size:18px;margin-top:6px}
 .warn{border-left:3px solid var(--acc);padding-left:10px}
+.night .big{color:var(--fl)}
+.tab{width:100%;border-collapse:collapse;margin-top:10px;font:400 14px/1.3 var(--mono)}
+.tab th{font-weight:400;font-size:12px;color:var(--muted);text-align:left;padding:0 8px 6px}
+.tab td{padding:8px;border-top:1px solid var(--line)}
+.tab th:last-child,.tab td:last-child{text-align:right;color:var(--fl)}
+.tab th:last-child{color:var(--muted)}
+.tab tr.on td{background:#1b2430}
+.tab td.no{color:var(--muted)!important}
 </style>
 <section>
   <div class="step"><span>4</span><h2><span data-lang="es">Cómo ajustar el flash</span><span data-lang="en">How to set the flash</span></h2></div>
-  <div class="card" aria-live="polite">
+  <div class="card night" id="cardNight" aria-live="polite" hidden>
+    <div>
+      <span class="cap"><span data-lang="es">Potencia del flash, en manual</span><span data-lang="en">Flash power, in manual</span></span>
+      <div class="big" id="nPow"></div>
+      <p class="note" id="nNote" style="margin-top:10px"></p>
+    </div>
+    <div class="tiles">
+      <div class="tile"><span class="cap"><span data-lang="es">En la cámara</span><span data-lang="en">On the camera</span></span><b id="nCam"></b><small id="nCamSub"></small></div>
+      <div class="tile"><span class="cap"><span data-lang="es">Margen de distancia</span><span data-lang="en">Distance margin</span></span><b id="nTol"></b><small id="nTolSub"></small></div>
+    </div>
+    <p class="note warn" id="nWarn"></p>
+    <div>
+      <span class="cap"><span data-lang="es">Si cambia la distancia</span><span data-lang="en">If the distance changes</span></span>
+      <table class="tab"><thead><tr><th><span data-lang="es">Distancia</span><span data-lang="en">Distance</span></th><th><span data-lang="es">Potencia</span><span data-lang="en">Power</span></th></tr></thead><tbody id="nDist"></tbody></table>
+    </div>
+    <div>
+      <span class="cap"><span data-lang="es">Mismo fondo, otra combinación</span><span data-lang="en">Same background, other settings</span></span>
+      <table class="tab"><thead><tr><th><span data-lang="es">Velocidad</span><span data-lang="en">Speed</span></th><th><span data-lang="es">Diafragma</span><span data-lang="en">Aperture</span></th><th><span data-lang="es">Potencia</span><span data-lang="en">Power</span></th></tr></thead><tbody id="nComb"></tbody></table>
+      <p class="note" id="nCombNote" style="margin-top:8px"></p>
+    </div>
+    <p class="note"><span data-lang="es">El automático suele fallar de noche porque su sensor lee también el fondo negro y alarga el destello, y porque solo trabaja con unos pocos diafragmas y dentro de su alcance. En manual el flash da siempre la misma luz: manda la distancia. Las cifras valen con el flash directo; con difusor o rebotado llega menos luz de la que dice el número guía. Haz una prueba si puedes.</span><span data-lang="en">Automatic often fails at night because its sensor also reads the black background and lengthens the burst, and because it only works with a few apertures and within its range. In manual the flash always gives the same light: distance rules. The figures hold for direct flash; with a diffuser or bounced, less light arrives than the guide number says. Make a test if you can.</span></p>
+  </div>
+  <div class="card" id="cardDay" aria-live="polite">
     <div>
       <span class="cap"><span data-lang="es">Diafragma en el objetivo</span><span data-lang="en">Aperture on the lens</span></span>
       <div class="big" id="oLensOut"></div>
@@ -207,7 +257,7 @@ input[type=range]{width:100%;height:36px;margin:4px 0 0;accent-color:var(--acc)}
 </style>
 <details class="card" id="manual" style="display:block">
   <summary><span data-lang="es">Datos del flash en manual</span><span data-lang="en">Flash data for manual</span></summary>
-  <div class="man">
+  <div class="man" id="man">
     <label for="gn" class="wide"><span class="cap"><span data-lang="es">Número guía</span><span data-lang="en">Guide number</span></span><input type="number" id="gn" min="1" max="200" step="1" inputmode="decimal"></label>
     <div class="wide">
       <div class="row"><label class="cap" for="dist"><span data-lang="es">Distancia al sujeto</span><span data-lang="en">Distance to subject</span></label><span class="val" id="oDist"></span></div>
@@ -215,10 +265,10 @@ input[type=range]{width:100%;height:36px;margin:4px 0 0;accent-color:var(--acc)}
     </div>
   </div>
   <p class="note" id="oPowNote" style="margin-top:10px"></p>
-  <p class="note" style="margin-top:8px"><span data-lang="es">El número guía se introduce en metros y para ISO 100.</span><span data-lang="en">Enter the guide number in metres, for ISO 100.</span></p>
+  <p class="note" id="gnNote" style="margin-top:8px"><span data-lang="es">El número guía se introduce en metros y para ISO 100.</span><span data-lang="en">Enter the guide number in metres, for ISO 100.</span></p>
 </details>
 
-<p class="note"><span data-lang="es">Mide sin flash, en incidente desde la posición del sujeto o con la cámara. En automático, el sensor del flash corta el destello cuando el sujeto ha recibido la luz justa para el diafragma y la ISO que le indicas: si le dices un diafragma más abierto o una ISO más alta que los reales, da menos luz, justo los pasos de relleno que has elegido. Si tu flash no tiene ese diafragma entre sus modos automáticos, usa la ISO; cada tercio de diferencia es un tercio más o menos de relleno.</span><span data-lang="en">Meter without flash, incident from the subject’s position or with the camera. In automatic, the flash sensor cuts the burst when the subject has received just enough light for the aperture and ISO you set on it: tell it a wider aperture or a higher ISO than the real ones and it gives less light, exactly the stops of fill you chose. If your flash does not offer that aperture among its automatic modes, use the ISO; each third of difference is a third more or less fill.</span></p>
+<p class="note" id="dayNote"><span data-lang="es">Mide sin flash, en incidente desde la posición del sujeto o con la cámara. En automático, el sensor del flash corta el destello cuando el sujeto ha recibido la luz justa para el diafragma y la ISO que le indicas: si le dices un diafragma más abierto o una ISO más alta que los reales, da menos luz, justo los pasos de relleno que has elegido. Si tu flash no tiene ese diafragma entre sus modos automáticos, usa la ISO; cada tercio de diferencia es un tercio más o menos de relleno.</span><span data-lang="en">Meter without flash, incident from the subject’s position or with the camera. In automatic, the flash sensor cuts the burst when the subject has received just enough light for the aperture and ISO you set on it: tell it a wider aperture or a higher ISO than the real ones and it gives less light, exactly the stops of fill you chose. If your flash does not offer that aperture among its automatic modes, use the ISO; each third of difference is a third more or less fill.</span></p>
 
 </main>
 
@@ -233,7 +283,8 @@ input[type=range]{width:100%;height:36px;margin:4px 0 0;accent-color:var(--acc)}
 <script>
 const F=['1','1,1','1,2','1,4','1,6','1,8','2','2,2','2,5','2,8','3,2','3,5','4','4,5','5','5,6','6,3','7,1','8','9','10','11','13','14','16','18','20','22','25','29','32','36','40','45','51','57','64'];
 const MAX=F.length-1, KEY='relleno-flash-v1', W=34;
-const DEF={mode:'a',amb:21,lens:21,shadow:15,ratio:-5,target:-2,gn:20,iso:100,dist:2,open:false,sync:50};
+const DEF={mode:'a',amb:21,lens:21,shadow:15,ratio:-5,target:-2,gn:20,iso:100,dist:2,open:false,sync:50,nap:9,nspeed:-15,level:0,namb:0,pmin:7};
+const NSP=[30,15,8,4,2,1,-2,-4,-8,-15,-30,-50,-60,-125,-250];
 const SYNCS=[30,50,60,90,125,180,200,250,500];
 let S={...DEF};
 const $=id=>document.getElementById(id);
@@ -281,6 +332,57 @@ function syncWheels(){
   }
 }
 
+// Noche: la cámara la manda el fondo; el flash, en manual, pone la luz del sujeto
+const secs=v=>v>0?v:-1/v, spTxt=v=>v>0?v+' s':'1/'+(-v);
+const mTxt=d=>(EN()?String(d):String(d).replace('.',','))+' m';
+// pasos por debajo de plena potencia que pide el flash con ese diafragma (tercios desde f/1) a esa distancia
+function stopsDown(nap,d,fl){const Nf=Math.pow(2,(nap/3+Math.log2(fl))/2);return -2*Math.log2(Nf*d/(S.gn*Math.sqrt(S.iso/100)))}
+function powOf(lp){if(lp<-0.34)return{t:L('No llega','Too weak'),no:1};if(lp>S.pmin+0.34)return{t:L('Sobra','Too strong'),no:2};
+  // en tercios: fracción entera y, si hace falta, los tercios de más, como la enseñan los flashes
+  const T=clamp(Math.round(lp*3),0,S.pmin*3), k=Math.ceil(T/3), x=k*3-T, base=n=>n?'1/'+Math.pow(2,n):'1/1', ent=clamp(Math.round(lp),0,S.pmin);
+  return{t:base(k)+(x?' '+thirds(x):''),x,ent:base(ent),off:lp-ent}}
+function renderNight(){
+  const sp=spTxt(S.nspeed), f='f/'+fx(F[S.nap]), tooFast=secs(S.nspeed)<1/S.sync-1e-9;
+  $('oNap').textContent=f;$('oLevel').textContent=S.level===0?L('normal','normal'):pasos(S.level);
+  $('oLevelTag').textContent=S.level===0?L('El sujeto queda bien expuesto, como de día.','The subject is fully exposed, as in daylight.'):S.level>=-3?L('El sujeto queda algo oscuro y se nota menos el flash.','The subject is a little dark and the flash shows less.'):L('El sujeto queda en penumbra.','The subject stays in half-light.');
+  $('nspeed').value=S.nspeed;$('namb').value=S.namb;$('pmin').value=S.pmin;$('iso').value=S.iso;$('sync').value=S.sync;$('dist').value=S.dist;
+  for(const o of $('namb').options)o.textContent=o.getAttribute(EN()?'data-en':'data-es');
+  if(document.activeElement!==$('gn'))$('gn').value=S.gn;
+  $('oDist').textContent=mTxt(S.dist);
+  $('oSync').textContent=L('La más rápida a la que sincroniza tu cámara. Para el fondo puedes usar cualquiera más lenta; la luz del flash no cambia.','The fastest your camera syncs at. For the background you can use any slower one; the flash light does not change.');
+  const fl=Math.pow(2,S.level/3)-(S.namb?Math.pow(2,-S.namb):0), ok=fl>0.02, gn=S.gn>0, warn=[];
+  let powT, note='', q=null, lp=0;
+  if(!gn){powT=L('Falta dato','Missing data');note=L('Introduce el número guía en el paso 3.','Enter the guide number in step 3.')}
+  else if(!ok){powT=L('Sin flash','No flash');note=L('Con la luz que ya le llega, el sujeto alcanza el nivel que has elegido.','With the light already on it, the subject reaches the level you chose.')}
+  else{
+    lp=stopsDown(S.nap,S.dist,fl);q=powOf(lp);powT=q.t;
+    const reach=S.dist*Math.pow(2,lp/2);
+    if(q.no===1)note=L('A plena potencia faltan '+dec(-lp)+' EV: llega hasta '+dec(reach)+' m. Acércate, o usa abajo una combinación con más diafragma.','At full power it falls '+dec(-lp)+' EV short: it reaches '+dec(reach)+' m. Get closer, or use a wider aperture from the settings below.');
+    else if(q.no===2)note=L('Sobran '+dec(lp-S.pmin)+' EV incluso a 1/'+Math.pow(2,S.pmin)+'. Aléjate, pon un difusor o usa abajo una combinación más cerrada.','Even at 1/'+Math.pow(2,S.pmin)+' it is '+dec(lp-S.pmin)+' EV too much. Move back, add a diffuser or use a smaller aperture from the settings below.');
+    else note=!q.x?L('Es la que pide el sujeto a '+mTxt(S.dist)+'.','It is what the subject needs at '+mTxt(S.dist)+'.')
+      :L('Es la que pide el sujeto a '+mTxt(S.dist)+'. Si tu flash solo tiene pasos enteros, usa '+q.ent+': quedará '+dec(Math.abs(q.off))+' EV más '+(q.off>0?'claro':'oscuro')+'.','It is what the subject needs at '+mTxt(S.dist)+'. If your flash only has full steps, use '+q.ent+': it will come out '+dec(Math.abs(q.off))+' EV '+(q.off>0?'brighter':'darker')+'.');
+  }
+  $('nPow').textContent=powT;$('nNote').textContent=note;
+  $('nCam').textContent=f+' · '+sp;$('nCamSub').textContent=L('Con ISO '+S.iso+', la exposición del fondo.','With ISO '+S.iso+', the background exposure.');
+  if(q&&!q.no){
+    $('nTol').textContent=dec(S.dist*Math.pow(2,-0.25))+'–'+dec(S.dist*Math.pow(2,0.25))+' m';
+    $('nTolSub').textContent=L('Sin tocar la potencia, entre esas distancias la luz del flash varía menos de medio paso.','Without touching the power, between those distances the flash light stays within half a stop.');
+  }else{$('nTol').textContent='—';$('nTolSub').textContent=''}
+  if(tooFast)warn.push(L('1/'+(-S.nspeed)+' es más rápida que tu sincronización (1/'+S.sync+'): el flash no cubriría todo el fotograma.','1/'+(-S.nspeed)+' is faster than your sync speed (1/'+S.sync+'): the flash would not cover the whole frame.'));
+  if(secs(S.nspeed)>=1/15)warn.push(L('A '+sp+' apoya la cámara o usa trípode, y pide al sujeto que no se mueva si le llega algo de luz.','At '+sp+' brace the camera or use a tripod, and ask the subject to keep still if any light falls on it.'));
+  if(secs(S.nspeed)>=1)warn.push(L('Con película, desde 1 s hay que alargar el tiempo del fondo por el fallo de reciprocidad; la potencia del flash no cambia.','On film, from 1 s the background time has to be lengthened for reciprocity failure; the flash power does not change.'));
+  $('nWarn').textContent=warn.join(' ');$('nWarn').hidden=!warn.length;
+  const cell=q=>'<td'+(q.no?' class="no"':'')+'>'+q.t+'</td>', calc1=gn&&ok;
+  $('nDist').innerHTML=calc1?[...new Set([1,1.5,2,3,4,5,7,10,S.dist])].sort((x,y)=>x-y).map(d=>'<tr'+(d===S.dist?' class="on"':'')+'><td>'+mTxt(d)+'</td>'+cell(powOf(stopsDown(S.nap,d,fl)))+'</tr>').join(''):'';
+  // velocidades vecinas que sincronizan, con el diafragma que deja igual el fondo
+  const list=NSP.filter(v=>v===S.nspeed||(secs(v)>=1/S.sync-1e-9&&!(v===-50&&S.sync!==50))), at=list.indexOf(S.nspeed);
+  $('nComb').innerHTML=calc1?list.slice(Math.max(0,at-2),at+4).map(v=>{const n=S.nap+Math.round(3*Math.log2(secs(v)/secs(S.nspeed)));
+    return n<0||n>MAX?'':'<tr'+(v===S.nspeed?' class="on"':'')+'><td>'+spTxt(v)+'</td><td>f/'+fx(F[n])+'</td>'+cell(powOf(stopsDown(n,S.dist,fl)))+'</tr>'}).join(''):'';
+  $('nCombNote').textContent=L('Todas dejan igual el fondo, con el sujeto a '+mTxt(S.dist)+'. Mira que tu objetivo tenga ese diafragma.','All keep the same background, with the subject at '+mTxt(S.dist)+'. Check that your lens has that aperture.');
+  $('dLens').textContent='Flash '+powT;$('dAuto').textContent=f+' · '+sp+' · ISO '+S.iso;$('dPow').textContent=mTxt(S.dist);
+  try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+}
+
 function calc(){
   const r={};
   if(S.mode==='a'){
@@ -303,11 +405,18 @@ function calc(){
 }
 
 function render(){
-  const a=S.mode==='a';
-  $('modeA').setAttribute('aria-pressed',a);$('modeB').setAttribute('aria-pressed',!a);
+  const a=S.mode==='a', c=S.mode==='c';
+  $('modeA').setAttribute('aria-pressed',a);$('modeB').setAttribute('aria-pressed',!a&&!c);$('modeC').setAttribute('aria-pressed',c);
   $('boxAmb').hidden=!a;$('boxRatio').hidden=!a;
-  $('boxLens').hidden=a;$('boxShadow').hidden=a;$('boxTarget').hidden=a;
+  $('boxLens').hidden=a||c;$('boxShadow').hidden=a||c;$('boxTarget').hidden=a||c;
+  for(const id of['boxNight','boxNspeed','boxFlash','boxLevel','boxNamb','boxPmin','h3night','cardNight'])$(id).hidden=!c;
+  for(const id of['h3day','cardDay','dayNote'])$(id).hidden=c;
+  // número guía y distancia: de noche van en el paso 3; en los otros modos, en su desplegable
+  const man=$('man'), sitio=c?$('boxFlash'):$('manual');
+  if(man.parentNode!==sitio){if(c)sitio.append(man,$('gnNote'));else $('oPowNote').before(man),$('oPowNote').after($('gnNote'))}
+  $('manual').style.display=c?'none':'block';
   syncWheels();
+  if(c)return renderNight();
   $('oAmb').textContent='f/'+fx(F[S.amb]);$('oLens').textContent='f/'+fx(F[S.lens]);$('oShadow').textContent='f/'+fx(F[S.shadow]);
   $('oRatio').textContent=S.ratio===0?L('igual','equal'):pasos(S.ratio);
   $('oRatioTag').textContent=S.ratio>=-1?L('El flash pasa a ser luz principal.','The flash becomes the main light.'):S.ratio>=-3?L('El relleno se nota.','The fill shows.'):S.ratio>=-6?L('El relleno queda natural.','The fill looks natural.'):L('El relleno apenas se percibe.','The fill is barely noticeable.');
@@ -374,6 +483,7 @@ function start(d){
   S={...DEF,...saved,...(d&&d.mode?d:{})};
   for(const k of['amb','lens','shadow'])S[k]=clamp(S[k]|0,0,MAX);
   S.ratio=clamp(S.ratio|0,-9,0);S.target=clamp(S.target|0,-6,0);if(!SYNCS.includes(+S.sync))S.sync=50;
+  S.nap=clamp(S.nap|0,0,MAX);S.level=clamp(S.level|0,-6,0);S.pmin=clamp(S.pmin|0,3,8);if(!NSP.includes(+S.nspeed))S.nspeed=-15;if(![0,1,2].includes(+S.namb))S.namb=0;
   const fl=()=>F.map((t,i)=>({t:fx(t),a:'f/'+fx(t),big:i%3===0}));
   const st=lo=>()=>Array.from({length:-lo+1},(_,j)=>({t:thirds(lo+j),a:pasos(lo+j),big:(lo+j)%3===0}));
   wheel('wAmb',fl,()=>S.amb,i=>S.amb=i);
@@ -381,9 +491,13 @@ function start(d){
   wheel('wShadow',fl,()=>S.shadow,i=>S.shadow=i);
   wheel('wRatio',st(-9),()=>S.ratio+9,i=>S.ratio=i-9);
   wheel('wTarget',st(-6),()=>S.target+6,i=>S.target=i-6);
+  wheel('wNap',fl,()=>S.nap,i=>S.nap=i);
+  wheel('wLevel',st(-6),()=>S.level+6,i=>S.level=i-6);
   document.querySelectorAll('.dial>button').forEach(b=>b.addEventListener('click',()=>wheels[+b.dataset.w].nudge(+b.dataset.d)));
   $('modeA').addEventListener('click',()=>{S.mode='a';render()});
   $('modeB').addEventListener('click',()=>{S.mode='b';render()});
+  $('modeC').addEventListener('click',()=>{S.mode='c';render()});
+  for(const k of['nspeed','namb','pmin'])$(k).addEventListener('change',e=>{S[k]=+e.target.value;render()});
   $('gn').addEventListener('input',e=>{S.gn=parseFloat(e.target.value)||0;render()});
   $('iso').addEventListener('change',e=>{S.iso=+e.target.value;render()});
   // otra velocidad, misma escena: las lecturas sin flash se desplazan en tercios de paso
