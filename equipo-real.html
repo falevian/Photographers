@@ -100,6 +100,7 @@
     border:1.5px dashed var(--rule2); padding:38px 26px; margin:26px;
     text-align:center; background:var(--panel);
   }
+  .picks{display:flex; flex-wrap:wrap; gap:10px; justify-content:center; max-width:none; margin:14px auto 0}
   #drop.hot{border-color:var(--g1); background:#f2e7ef}
   code{background:#dfe7eb; padding:1.5px 5px; font-size:12px}
   .note{font-family:var(--sans); font-size:12px; color:var(--ink2); max-width:70ch; margin:10px 0 0}
@@ -238,24 +239,24 @@
      photographs. JPEG, TIFF and DNG all work. Only the first 256&nbsp;KB of each file are read,
      so thousands of photographs are processed in seconds.</p>
   <p style="margin:10px auto" data-lang="es"><b>Catálogos de Capture One:</b> arrastra uno o varios
-     <code>.cocatalog</code> desde el Finder. Con el botón hay que elegir el <code>.cocatalogdb</code> de dentro (clic derecho
-     sobre el catálogo, «Mostrar contenido del paquete»). Se lee una copia en memoria: el catálogo no se toca. Además del equipo, sabrás de qué cámara
-     salen las fotos que exportas.</p>
+     <code>.cocatalog</code> desde el Finder, o elige con el botón la carpeta donde están (el catálogo en sí no se puede elegir:
+     el navegador intentaría comprimirlo entero). Solo se lee su base de datos, en una copia en memoria: el catálogo no se toca.
+     Además del equipo, sabrás de qué cámara salen las fotos que exportas.</p>
   <p style="margin:10px auto" data-lang="en"><b>Capture One catalogs:</b> drag one or several
-     <code>.cocatalog</code> files from the Finder. With the button you have to choose the <code>.cocatalogdb</code> inside (right-click
-     the catalog, "Show Package Contents"). A copy in memory is read: the catalog is not touched. Besides the gear, you will learn which camera
-     the photographs you export come from.</p>
-  <p style="margin:12px auto 0">
+     <code>.cocatalog</code> files from the Finder, or use the button to choose the folder they are in (the catalog itself cannot be chosen:
+     the browser would try to compress all of it). Only its database is read, as a copy in memory: the catalog is not touched.
+     Besides the gear, you will learn which camera the photographs you export come from.</p>
+  <p class="picks">
     <label class="btn" for="pickDir"><span data-lang="es">Elegir carpeta</span><span data-lang="en">Choose folder</span></label>
     <input id="pickDir" type="file" webkitdirectory multiple hidden>
-    <label class="btn ghost" for="pickFiles" style="margin-left:8px"><span data-lang="es">Elegir archivos</span><span data-lang="en">Choose files</span></label>
+    <label class="btn ghost" for="pickFiles"><span data-lang="es">Elegir archivos</span><span data-lang="en">Choose files</span></label>
     <input id="pickFiles" type="file" accept=".jpg,.jpeg,.jpe,.tif,.tiff,.dng,image/jpeg,image/tiff" multiple hidden>
-    <label class="btn ghost" for="er-pickC1" style="margin-left:8px"><span data-lang="es">Catálogo de Capture One</span><span data-lang="en">Capture One catalog</span></label>
+    <button type="button" class="ghost" id="er-btnC1"><span data-lang="es">Carpeta con catálogos de Capture One</span><span data-lang="en">Folder with Capture One catalogs</span></button>
     <input id="er-pickC1" type="file" accept=".cocatalogdb,.cosessiondb" multiple hidden>
-    <label class="btn ghost" for="er-pickCsv" style="margin-left:8px"><span data-lang="es">Importar CSV</span><span data-lang="en">Import CSV</span></label>
+    <label class="btn ghost" for="er-pickCsv"><span data-lang="es">Importar CSV</span><span data-lang="en">Import CSV</span></label>
     <input id="er-pickCsv" type="file" accept=".csv,text/csv" hidden>
   </p>
-  <p class="ctrl" style="justify-content:center">
+  <p class="ctrl" style="justify-content:center; margin:14px auto 0">
     <label><input type="checkbox" id="er-addMode"><span data-lang="es">Añadir a lo ya cargado en vez de sustituirlo (se descartan las repetidas por nombre y fecha; una pareja DNG + JPG cuenta como una foto)</span><span data-lang="en">Add to what is already loaded instead of replacing it (duplicates by name and date are dropped; a DNG + JPG pair counts as one photograph)</span></label>
   </p>
   <div class="privacy" data-lang="es">Nada sale del navegador: sin subida, sin red, sin analítica. El EXIF se lee en tu equipo.</div>
@@ -724,7 +725,9 @@ const DICT={
     c1Avg:"tu media", c1Few:"pocos datos (menos de 30 momentos)", c1Tie:"no se distinguen", c1Win:b=>"más elegida: "+b,
     c1Reading:"leyendo el catálogo…", c1Ok:(n,k)=>"Catálogo "+n+": "+k+" fotos.", c1Bad:n=>n+" no es una base de Capture One que se pueda leer.",
     c1Open:"El catálogo está abierto en Capture One y puede faltar lo último: ciérralo y vuelve a cargarlo.",
-    c1Pkg:"Un .cocatalog es una carpeta: arrástralo desde el Finder, o elige con el botón el .cocatalogdb de dentro.",
+    c1Pkg:"El catálogo no se puede elegir así: arrástralo desde el Finder, o elige con el botón la carpeta donde está.",
+    c1NoApi:"Este navegador no deja abrir la carpeta: arrastra el .cocatalog a esta zona, o elige el .cocatalogdb que lleva dentro.",
+    c1Search:"buscando catálogos en la carpeta…", c1NoDb:n=>"En «"+n+"» no hay ningún catálogo de Capture One (se mira hasta dos carpetas más adentro).",
     c1Info:(n,k,l)=>n+" fotos de "+k+(k===1?" catálogo: ":" catálogos: ")+l,
     c1Title:"Lo que dice tu catálogo",
     c1None:"Ninguna foto cumple el criterio de «elegida». Prueba con otro, o marca más carpetas de exportación.",
@@ -821,7 +824,9 @@ const DICT={
     c1Avg:"your average", c1Few:"too few data (under 30 moments)", c1Tie:"cannot be told apart", c1Win:b=>"picked more: "+b,
     c1Reading:"reading the catalog…", c1Ok:(n,k)=>"Catalog "+n+": "+k+" photographs.", c1Bad:n=>n+" is not a Capture One database that can be read.",
     c1Open:"The catalog is open in Capture One and the latest changes may be missing: close it and load it again.",
-    c1Pkg:"A .cocatalog is a folder: drag it from the Finder, or use the button to choose the .cocatalogdb inside.",
+    c1Pkg:"The catalog cannot be chosen that way: drag it from the Finder, or use the button to choose the folder it is in.",
+    c1NoApi:"This browser cannot open the folder: drag the .cocatalog here, or choose the .cocatalogdb inside it.",
+    c1Search:"looking for catalogs in the folder…", c1NoDb:n=>"There is no Capture One catalog in \""+n+"\" (up to two folders deep).",
     c1Info:(n,k,l)=>n+" photographs from "+k+(k===1?" catalog: ":" catalogs: ")+l,
     c1Title:"What your catalog says",
     c1None:"No photograph meets the \"picked\" criterion. Try another one, or tick more export folders.",
@@ -2750,6 +2755,29 @@ $("#er-pitch").addEventListener("change",()=>{
     stopBins(sub.map(r=>r.fnum).filter(v=>v>0),AP_STOPS,fmtAp),
     {rot:true,color:"var(--g5)",cap:"f/",marks:aperMarks(sub)});
   paintDifNote(sub); paintVerdict();
+});
+/* El botón pide la carpeta que contiene los catálogos y entra solo a por las bases.
+   No se acepta el .cocatalog en un <input>: Chrome comprime los paquetes de macOS
+   en una carpeta temporal antes de entregarlos, y un catálogo puede ocupar decenas de GB. */
+async function findC1(dir,depth){
+  const out=[], inside=/\.cocatalog$/i.test(dir.name);
+  for await(const h of dir.values()){
+    if(/^\._/.test(h.name)) continue;
+    if(h.kind==="file"){
+      if(C1DB.test(h.name) || (inside && /\.cocatalogdb-wal$/i.test(h.name))) out.push(await h.getFile());
+    }else if(!inside && depth>0) out.push(...await findC1(h,depth-1));
+  }
+  return out;
+}
+$("#er-btnC1").addEventListener("click",async()=>{
+  if(!window.showDirectoryPicker){ $("#sumLine").textContent=LBL("c1NoApi"); $("#er-pickC1").click(); return; }   /* Safari y Firefox: la base suelta */
+  let dir;
+  try{ dir=await window.showDirectoryPicker({id:"capture-one",mode:"read"}); }catch(err){ return; }
+  $("#sumLine").textContent=LBL("c1Search");
+  let found=[];
+  try{ found=await findC1(dir,2); }catch(err){ found=[]; }
+  if(found.some(f=>C1DB.test(f.name))) processFiles(found);
+  else $("#sumLine").textContent=LBL("c1NoDb")(dir.name);
 });
 $("#er-pickC1").addEventListener("change",e=>{ processFiles([...e.target.files]); e.target.value=""; });
 ["#er-crit","#er-gap"].forEach(q=>$(q).addEventListener("change",paintAll));
