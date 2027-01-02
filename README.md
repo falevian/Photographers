@@ -62,7 +62,7 @@ ojo aciertan a ponerlo donde uno cree, y qué le hace al objetivo el vidrio del 
 | Documento | Qué hace | Peso |
 |---|---|---:|
 | [`analisis-centrado.html`](analisis-centrado.html) | Dónde cae el sujeto dentro del fotograma a lo largo de una colección entera, con qué dispersión y con qué sesgo. Contrasta tu práctica real con la regla de los tercios y con el centrado estricto, sin dar por buena ninguna. Salida visual de [`subject_center.py`](scripts/analitica/subject_center.py). | 215 KB |
-| [`equipo-real.html`](equipo-real.html) | Arrastra una carpeta de fotos y lee su EXIF en el navegador, sin subir nada: focales, diafragmas, ISO, velocidades, EV de escena y horas por cuerpo y por objetivo, con lector propio sin dependencias (JPEG, TIFF y DNG). Veredictos con los umbrales de las otras fichas —difracción por cuerpo, trepidación 1/f, ganancia dual—, mapa focal × diafragma, cobertura de una focal o dos y comparación entre periodos. La distancia entre lo que crees que usas y lo que usas. | 108 KB |
+| [`equipo-real.html`](equipo-real.html) | Arrastra una carpeta de fotos y lee su EXIF en el navegador, sin subir nada: focales, diafragmas, ISO, velocidades, EV de escena y horas por cuerpo y por objetivo, con lector propio sin dependencias (JPEG, TIFF y DNG). Lee también uno o varios catálogos de Capture One y dice de qué cámara y objetivo salen las fotos que exportas, cuál sacas más días y qué tienen en común las elegidas. Veredictos con los umbrales de las otras fichas —difracción por cuerpo, trepidación 1/f, ganancia dual—, mapa focal × diafragma, cobertura de una focal o dos y comparación entre periodos. La distancia entre lo que crees que usas y lo que usas. | 148 KB |
 
 ### Revelar y procesar
 
@@ -218,7 +218,7 @@ and the eye manage to put it where you think, and what the sensor's glass does t
 | Document | What it does | Size |
 |---|---|---:|
 | [`analisis-centrado.html`](analisis-centrado.html) | Where the subject falls inside the frame across a whole collection, with how much spread and what bias. Sets your actual practice against the rule of thirds and against strict centring, taking neither for granted. Visual output of [`subject_center.py`](scripts/analitica/subject_center.py). | 215 KB |
-| [`equipo-real.html`](equipo-real.html) | Drop a folder of photographs and read their EXIF in the browser, uploading nothing: focal lengths, apertures, ISO, shutter speeds, scene EV and hours per body and lens, with a dependency-free reader of its own (JPEG, TIFF and DNG). Verdicts using the thresholds of the sibling pages —diffraction per body, 1/f camera shake, dual gain—, a focal × aperture map, coverage of one focal length or two, and a comparison between periods. The gap between what you think you use and what you use. | 108 KB |
+| [`equipo-real.html`](equipo-real.html) | Drop a folder of photographs and read their EXIF in the browser, uploading nothing: focal lengths, apertures, ISO, shutter speeds, scene EV and hours per body and lens, with a dependency-free reader of its own (JPEG, TIFF and DNG). It also reads one or several Capture One catalogs and tells which camera and lens the photographs you export come from, which one you take out on more days and what the picked ones share. Verdicts using the thresholds of the sibling pages —diffraction per body, 1/f camera shake, dual gain—, a focal × aperture map, coverage of one focal length or two, and a comparison between periods. The gap between what you think you use and what you use. | 148 KB |
 
 ### Developing and processing
 
