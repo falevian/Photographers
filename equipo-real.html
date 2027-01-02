@@ -246,7 +246,7 @@
     <input id="er-pickCsv" type="file" accept=".csv,text/csv" hidden>
   </p>
   <p class="ctrl" style="justify-content:center">
-    <label><input type="checkbox" id="er-addMode"><span data-lang="es">Añadir a lo ya cargado en vez de sustituirlo (se descartan las repetidas por nombre y fecha)</span><span data-lang="en">Add to what is already loaded instead of replacing it (duplicates by name and date are dropped)</span></label>
+    <label><input type="checkbox" id="er-addMode"><span data-lang="es">Añadir a lo ya cargado en vez de sustituirlo (se descartan las repetidas por nombre y fecha; una pareja DNG + JPG cuenta como una foto)</span><span data-lang="en">Add to what is already loaded instead of replacing it (duplicates by name and date are dropped; a DNG + JPG pair counts as one photograph)</span></label>
   </p>
   <div class="privacy" data-lang="es">Nada sale del navegador: sin subida, sin red, sin analítica. El EXIF se lee en tu equipo.</div>
   <div class="privacy" data-lang="en">Nothing leaves the browser: no upload, no network, no analytics. The EXIF is read on your machine.</div>
@@ -296,7 +296,7 @@
         <div class="lab" data-lang="es">El dato incómodo</div>
         <div class="lab" data-lang="en">The uncomfortable number</div>
         <div class="val" id="cConc">—</div>
-        <div class="sub"><span data-lang="es">de tus fotos salen del objetivo más usado:</span><span data-lang="en">of your photographs come from the most used lens:</span> <span id="cConcLens"></span></div>
+        <div class="sub"><span data-lang="es">de tus fotos con objetivo identificado salen del más usado:</span><span data-lang="en">of your photographs with an identified lens come from the most used one:</span> <span id="cConcLens"></span></div>
       </div>
       <div class="card incomodo">
         <div class="lab" data-lang="es">La abertura que pagaste</div>
@@ -372,7 +372,7 @@
           <label><span data-lang="es">paso de píxel para la difracción</span><span data-lang="en">pixel pitch for diffraction</span>
             <select id="er-pitch">
               <option value="auto" data-es="según el cuerpo" data-en="from the body">según el cuerpo</option>
-              <option value="3.76" data-es="3,76 µm · M11 y Q3" data-en="3.76 µm · M11 and Q3">3,76 µm · M11 y Q3</option>
+              <option value="3.76" data-es="3,76 µm · M11, Q3 y SL3" data-en="3.76 µm · M11, Q3 and SL3">3,76 µm · M11, Q3 y SL3</option>
               <option value="5.94" data-es="5,94 µm · SL3-S" data-en="5.94 µm · SL3-S">5,94 µm · SL3-S</option>
               <option value="off" data-es="sin líneas" data-en="no lines">sin líneas</option>
             </select></label>
@@ -380,8 +380,8 @@
         <p class="note" id="er-difNote"></p>
       </div>
       <div class="chartbox">
-        <h2 data-lang="es">ISO · pasos enteros</h2>
-        <h2 data-lang="en">ISO · whole stops</h2>
+        <h2 data-lang="es">ISO · tercios de paso</h2>
+        <h2 data-lang="en">ISO · third stops</h2>
         <svg id="svIso" viewBox="0 0 860 260" role="img"
           data-aria-es="Histograma de ISO" data-aria-en="Histogram of ISO"></svg>
         <p class="note" id="er-gainNote"></p>
@@ -511,12 +511,12 @@
     </div>
     <p class="note" data-lang="es">“mna” es la mediana, que, a diferencia de la media, no se mueve por un 400 mm ocasional.
       “% &lt; 1/f” es la cuota de fotos más lentas que el umbral de trepidación 1/f<sub>eq</sub>,
-      que en los cuerpos de 60 Mpx (M11 y Q3) pasa a 1/(2·f<sub>eq</sub>); se descuentan las de más de un segundo,
+      que en los cuerpos de 60 Mpx (M11, Q3 y SL3) pasa a 1/(2·f<sub>eq</sub>); se descuentan las de más de un segundo,
       que se dan por trípode. “desde”, “último” y “últ. 12 m” se cuentan sobre
       <code>DateTimeOriginal</code> y con la foto más reciente del archivo como presente.</p>
     <p class="note" data-lang="en">"median" is the median, which, unlike the mean, is not moved by an
       occasional 400 mm. "% &lt; 1/f" is the share of photographs slower than the camera-shake threshold
-      1/f<sub>eq</sub>, which on the 60 Mpx bodies (M11 and Q3) becomes 1/(2·f<sub>eq</sub>); anything
+      1/f<sub>eq</sub>, which on the 60 Mpx bodies (M11, Q3 and SL3) becomes 1/(2·f<sub>eq</sub>); anything
       longer than a second is left out, since it is taken to be on a tripod. "from", "last" and "last 12 m" are
       counted on <code>DateTimeOriginal</code>, with the most recent photograph of the archive as
       the present.</p>
@@ -537,7 +537,7 @@
     <code>LensModel</code>. Nada más. <code>ISOSpeed</code> y
     <code>RecommendedExposureIndex</code> solo se usan cuando <code>ISO</code> llega saturado a
     65 535, que es lo que ocurre por encima de esa cifra al ir en un entero de 16 bits: sin ellas,
-    los ISO 100 000 y 200 000 de la SL3-S se leerían como 65 535 y caerían en la barra de ISO 51 200.</p>
+    los ISO 100 000 y 200 000 de la SL3-S se leerían como 65 535 y caerían en la barra de ISO 64 000.</p>
   <p class="note" data-lang="en">The EXIF reader is home-made and works offline: in JPEGs it looks for
     the APP1 segment with the <code>Exif</code> header and reads the TIFF inside; DNG and TIFF files
     are a TIFF from the very first byte and take the same path. Both byte orders (II and MM) are
@@ -548,27 +548,31 @@
     <code>LensModel</code>. Nothing else. <code>ISOSpeed</code> and
     <code>RecommendedExposureIndex</code> are used only when <code>ISO</code> arrives saturated at
     65,535, which is what happens above that figure in a 16-bit integer: without them the SL3-S's
-    ISO 100,000 and 200,000 would read as 65,535 and land in the ISO 51,200 bar.</p>
+    ISO 100,000 and 200,000 would read as 65,535 and land in the ISO 64,000 bar.</p>
   <p class="note" data-lang="es">De cada archivo se leen solo los primeros 256&nbsp;KB
-    (<code>File.slice</code>): el EXIF está al principio, así que mil fotos caben en segundos y en
-    poca memoria. Límites: HEIC y HEIF no se intentan y cuentan como no legibles; los vídeos y el
+    (<code>File.slice</code>): el EXIF suele estar al principio, así que mil fotos caben en segundos y en
+    poca memoria; si un TIFF o un DNG lo guarda más allá, se va a buscar solo ese trozo. Límites: HEIC y HEIF no se intentan y cuentan como no legibles; los vídeos y el
     resto de archivos se ignoran. Una foto sin EXIF se cuenta y se sigue adelante. Y todo ocurre en
     el navegador: no hay red implicada en ningún paso.</p>
   <p class="note" data-lang="en">Only the first 256&nbsp;KB of each file are read
-    (<code>File.slice</code>): the EXIF sits at the start, so a thousand photographs fit in seconds
-    and in very little memory. Limits: HEIC and HEIF are not attempted and count as unreadable;
+    (<code>File.slice</code>): the EXIF usually sits at the start, so a thousand photographs fit in seconds
+    and in very little memory; if a TIFF or DNG keeps it further in, only that piece is fetched. Limits: HEIC and HEIF are not attempted and count as unreadable;
     videos and every other file are ignored. A photograph without EXIF is counted and the reading
     moves on. And everything happens in the browser: no network is involved at any step.</p>
   <p class="note" data-lang="es">Un aviso sobre los objetivos M: el cuerpo solo escribe
     <code>LensModel</code> si lee el código de seis bits de la montura o si le has dicho a mano qué
     objetivo llevas. Todo lo que no lleve código y no esté fijado en el menú de la M11 cae en un
     único saco, “objetivo sin identificar”, y arrastra ahí sus focales y sus diafragmas. Si tu saco
-    pesa, esta página no puede arreglarlo; la solución está en la cámara, fijando el objetivo a mano antes de disparar.</p>
+    pesa, esta página no puede arreglarlo; la solución está en la cámara, fijando el objetivo a mano antes de disparar.
+    Y otro sobre su diafragma: la montura M no se lo comunica al cuerpo, así que el f/ de esas fotos, cuando
+    aparece, es una estimación de la cámara, y todo lo que sale de él (EV, difracción, plena abertura) hereda ese error.</p>
   <p class="note" data-lang="en">A warning about M lenses: the body only writes
     <code>LensModel</code> if it reads the six-bit code on the mount or if you have told it by hand
     which lens is fitted. Anything without a code and not set in the M11 menu falls into a single
     bucket, "unidentified lens", dragging its focal lengths and apertures in with it. If that bucket
-    is heavy, this page cannot fix it; the fix is in the camera, setting the lens by hand before shooting.</p>
+    is heavy, this page cannot fix it; the fix is in the camera, setting the lens by hand before shooting.
+    And another about their aperture: the M mount does not report it to the body, so the f/ of those photographs,
+    when present, is the camera's estimate, and everything derived from it (EV, diffraction, wide open) inherits that error.</p>
   <p class="srclinks">
     <a href="analisis-centrado.html" data-lang="es">La otra mitad: dónde colocas al sujeto</a>
     <a href="analisis-centrado.html" data-lang="en">The other half: where you place the subject</a>
@@ -588,7 +592,7 @@
 const DICT={
   es:{
     read:"con EXIF", noexif:"sin EXIF", bad:"no legibles", ign:"ignorados",
-    dup:"repetidas", reading:"leyendo EXIF…", nodata:"sin datos", photos:"fotos",
+    to:" a ", dup:"repetidas", reading:"leyendo EXIF…", nodata:"sin datos", photos:"fotos",
     unknownLens:"objetivo sin identificar", unknownBody:"cuerpo sin identificar",
     filterPre:"Filtro: ", filterPost:" · clic aquí o en la fila para quitarlo",
     filterAnd:" + ",
@@ -596,39 +600,42 @@ const DICT={
     csvBad:"Ese CSV no lleva la cabecera de equipo-real.csv: no se ha importado nada.",
     csvOk:(n,d)=>"CSV importado: "+fmtN(n)+" filas nuevas"+(d?", "+fmtN(d)+" repetidas descartadas":"")+".",
     /* marcas sobre los gráficos */
-    mkCrit:"crítico", mkLim:"limitado", mkGain:"ganancia", mkShake:"1/f mediana",
-    evRefs:[[15,"sol"],[12,"nublado"],[9,"interior"],[5,"noche"],[2,"calle"]],
+    mkCrit:"crítico", mkLim:"limitado", mkGain:"2.ª ganancia", mkShake:"1/f mediana",
+    evRefs:[[15,"sol"],[12,"muy nublado"],[8,"calle de noche"],[6,"casa"],[4,"monumento iluminado"]],
     evNote:(n,tot)=>"EV de escena a ISO 100: log₂(N²/t) − log₂(ISO/100). Entran las "+fmtN(n)+
       " fotos que traen diafragma, velocidad e ISO a la vez, de "+fmtN(tot)+
-      "; las que van sueltas de alguno de los tres se quedan fuera de esta barra y solo de esta.",
+      "; las que van sueltas de alguno de los tres se quedan fuera de este gráfico y solo de este. Con filtro ND o flash la cifra es la de los ajustes y no la de la escena.",
     evNone:"Ninguna foto trae diafragma, velocidad e ISO a la vez: sin esos tres números no hay EV.",
     /* difracción */
     difOff:"Líneas de difracción apagadas.",
-    difNone:"Ningún cuerpo reconocido (M11, Q3 o SL3-S) entre estas fotos: sin paso de píxel no hay diafragma crítico que dibujar. Puedes elegir uno a mano en el desplegable.",
+    difNone:"Ningún cuerpo reconocido (M11, Q3, SL3 o SL3-S) entre estas fotos: sin paso de píxel no hay diafragma crítico que dibujar. Puedes elegir uno a mano en el desplegable.",
     difLine:(body,nc,p1,nl,p2,n)=>"<b>"+body+"</b> ("+fmtN(n)+(n===1?" foto":" fotos")+"): el <b>"+p1+
       " %</b> están más cerradas que f/"+nc+", donde la difracción ya iguala al píxel; el <b>"+p2+
-      " %</b> pasan de f/"+nl+", donde el detalle real cae por debajo de la mitad del sensor.",
-    difVerd:(p)=> p<10 ? "Con menos del 10 % cruzando el diafragma crítico, el archivo aprovecha la resolución que pagaste: el L-DNG está justificado."
+      " %</b> pasan de f/"+nl+", donde el detalle real no llega a la cuarta parte de los megapíxeles.",
+    difVerd:(p,hi)=> !hi ? (p<10 ? "Con menos del 10 % cruzando el diafragma crítico, el archivo aprovecha la resolución que pagaste."
+                : p<30 ? "Entre el 10 y el 30 % cruzando el crítico, cerrar tanto es la excepción en tu forma de disparar: vigila las fotos de mucha profundidad."
+                : "Un 30 % o más de tus fotos pasan del diafragma crítico: en ellas la difracción ya se come parte de la resolución. Abre más cuando la profundidad de campo lo permita.")
+                : p<10 ? "Con menos del 10 % cruzando el diafragma crítico, el archivo aprovecha la resolución que pagaste: el L-DNG está justificado."
                 : p<30 ? "Entre el 10 y el 30 % cruzando el crítico, cerrar tanto es la excepción en tu forma de disparar: sigue en L-DNG y vigila las fotos de mucha profundidad."
                 : "Un 30 % o más de tus fotos pasan del diafragma crítico: en ellas el L-DNG aporta poco o nada sobre el M-DNG. O abres más, o te ahorras la mitad del disco.",
     difLink:"El porqué, con las cifras y el disco de Airy, en la pestaña de difracción de sensor.html.",
     /* ganancia dual */
-    gainNone:"Ningún cuerpo con punto de conmutación conocido (M11 200, Q3 400, SL3-S 640) entre estas fotos.",
-    gainLine:(body,iso,p,n)=>"<b>"+body+"</b>: de sus "+fmtN(n)+
-      (n===1?" foto con poca luz":" fotos con poca luz")+" (EV &lt; 8), el <b>"+p+" %</b> se quedan por debajo de ISO "+iso+
-      ", el punto en que el sensor conmuta a la segunda ganancia.",
+    gainNone:"Ninguna foto a pulso con poca luz (EV < 8, hasta 1 s y sin flash) de un cuerpo con conmutación medida: M11 200, M11 Monochrom 400, Q3 entre 200 y 400, SL3 320, SL3-S 640.",
+    gainLine:(body,iso,p,n,lo)=>"<b>"+body+"</b>: de sus "+fmtN(n)+
+      (n===1?" foto a pulso con poca luz":" fotos a pulso con poca luz")+" (EV &lt; 8, hasta 1 s, sin flash), el <b>"+p+" %</b> se quedan en ISO "+lo+
+      " o menos, antes de que el sensor conmute a la segunda ganancia (ISO "+iso+").",
     gainVerd:(p)=> p<25 ? "Ahí ya estás del lado bueno del escalón: nada que cambiar."
-                : p<50 ? "Entre un cuarto y la mitad de tus fotos con poca luz se quedan a un paso de las sombras limpias: sube el mínimo del Auto-ISO hasta el punto de conmutación."
-                : "Más de la mitad de tus fotos con poca luz están en la zona de peor ruido de lectura: subir un paso de ISO te habría dado sombras más limpias sin coste de rango.",
+                : p<50 ? "Entre un cuarto y la mitad de tus fotos con poca luz se quedan antes del escalón: cuando el ISO caiga uno o dos tercios por debajo, llévalo hasta el punto de conmutación."
+                : "Más de la mitad de tus fotos con poca luz se quedan en la primera ganancia, la de más ruido de lectura. Si estás a uno o dos tercios del punto de conmutación, sube hasta él y las sombras salen más limpias; desde más abajo, lo que ganas en sombras lo pagas en altas luces.",
     gainLink:"Las dos series de ruido, cuerpo por cuerpo, en la sección de ruido de sensor.html.",
     /* trepidación */
     shakeNone:"Sin focal y velocidad a la vez no se puede medir la trepidación.",
     shakeLine:(p,n,lim)=>"El <b>"+p+" %</b> de tus fotos a pulso ("+fmtN(n)+
       ") van más lentas que su umbral 1/f (mediana del umbral: "+lim+
-      "). Se descartan las de más de un segundo, que se dan por trípode.",
+      "), sin contar lo que aporte el estabilizador. Se descartan las de más de un segundo, que se dan por trípode.",
     shakeVerd:(p)=> p<15 ? "Por debajo del 15 %, tu pulso y tu velocidad están de acuerdo."
-                 : p<35 ? "Entre el 15 y el 35 %: te falta un paso de ISO, o te falta estabilización en las escenas oscuras."
-                 : "Más de un tercio por debajo de 1/f: a 60 Mpx eso se ve al 100 %. Sube el mínimo del Auto-ISO o pásate al cuerpo estabilizado para esas escenas.",
+                 : p<35 ? "Entre el 15 y el 35 %: sin estabilizador, te falta cerca de un paso de velocidad en las escenas oscuras."
+                 : "Más de un tercio por debajo de 1/f: sin estabilizador eso se ve al 100 %. Pide una velocidad mínima más rápida al Auto-ISO, o deja esas escenas para el cuerpo u objetivo estabilizado.",
     shakeLink:"El umbral 1/f y su versión con estabilizador, en programa-camara.html.",
     /* cobertura */
     covOut:(p15,p1)=>fmtN(p15,0)+" % a ±15 % · "+fmtN(p1,0)+" % a un paso de encuadre",
@@ -644,7 +651,7 @@ const DICT={
                 : p>=15 ? "la abres de vez en cuando"
                 : "pagaste una abertura que no usas",
     /* objetivo dormido */
-    sleepNone:"todos tus objetivos se han usado en el último año",
+    sleepNone:"ningún objetivo identificado lleva seis meses o más parado",
     sleepSub:(n,m,pct)=>"sin usar desde hace "+fmtN(m)+" meses · "+fmtN(n)+" fotos en total, el "+
       fmtN(pct,1)+" % del archivo",
     sleepSell:" · candidato a vender o a dejar en casa",
@@ -657,9 +664,9 @@ const DICT={
     vTitle:"Lo que dicen tus fotos",
     vHabit:(mm,p,n,ev1,ev2,h1,h2)=>"Disparas sobre todo a <b>"+mm+" mm</b> ("+p+
       " % de tus fotos), a <b>f/"+n+"</b> de mediana, con luz de <b>EV "+ev1+" a "+ev2+
-      "</b>, y sobre todo entre las "+h1+" y las "+h2+".",
-    vConc:(p,lens)=>"El <b>"+p+" %</b> sale de un solo objetivo, el <b>"+lens+"</b>.",
-    vWide:(lens,w,p)=>"Del <b>"+lens+"</b> (f/"+w+") solo el <b>"+p+
+      "</b>, y la mitad o más en la franja de "+h1+" a "+h2+".",
+    vConc:(p,lens)=>"De las fotos con objetivo identificado, el <b>"+p+" %</b> sale de uno solo, el <b>"+lens+"</b>.",
+    vWide:(lens,w,p)=>"Del <b>"+lens+"</b> (f/"+w+") el <b>"+p+
       " %</b> de las fotos son a plena abertura, ±⅓ de paso: ",
     vSleep:(lens,m)=>"El <b>"+lens+"</b> lleva <b>"+fmtN(m)+"</b> meses sin usarse.",
     vFilter:(name)=>"Todo lo anterior se refiere al subconjunto filtrado: "+name+(/[.]$/.test(name)?"":"."),
@@ -667,43 +674,46 @@ const DICT={
   },
   en:{
     read:"with EXIF", noexif:"no EXIF", bad:"unreadable", ign:"ignored",
-    dup:"duplicates", reading:"reading EXIF…", nodata:"no data", photos:"photos",
+    to:" to ", dup:"duplicates", reading:"reading EXIF…", nodata:"no data", photos:"photos",
     unknownLens:"unidentified lens", unknownBody:"unidentified body",
     filterPre:"Filter: ", filterPost:" · click here or on the row to clear it",
     filterAnd:" + ",
     dow:["Mon","Tue","Wed","Thu","Fri","Sat","Sun"],
     csvBad:"That CSV does not carry the equipo-real.csv header: nothing was imported.",
     csvOk:(n,d)=>"CSV imported: "+fmtN(n)+" new rows"+(d?", "+fmtN(d)+" duplicates dropped":"")+".",
-    mkCrit:"critical", mkLim:"limited", mkGain:"gain", mkShake:"median 1/f",
-    evRefs:[[15,"sun"],[12,"overcast"],[9,"indoors"],[5,"night"],[2,"street"]],
+    mkCrit:"critical", mkLim:"limited", mkGain:"2nd gain", mkShake:"median 1/f",
+    evRefs:[[15,"sun"],[12,"heavy overcast"],[8,"night street"],[6,"home"],[4,"floodlit monument"]],
     evNote:(n,tot)=>"Scene EV at ISO 100: log₂(N²/t) − log₂(ISO/100). It takes the "+fmtN(n)+
       " photographs that carry aperture, shutter and ISO at once, out of "+fmtN(tot)+
-      "; the ones missing any of the three stay out of this chart, and only of this one.",
+      "; the ones missing any of the three stay out of this chart, and only of this one. With an ND filter or flash the figure is that of the settings, not of the scene.",
     evNone:"No photograph carries aperture, shutter and ISO at once: without those three numbers there is no EV.",
     difOff:"Diffraction lines off.",
-    difNone:"No recognised body (M11, Q3 or SL3-S) among these photographs: without a pixel pitch there is no critical aperture to draw. You can pick one by hand in the dropdown.",
+    difNone:"No recognised body (M11, Q3, SL3 or SL3-S) among these photographs: without a pixel pitch there is no critical aperture to draw. You can pick one by hand in the dropdown.",
     difLine:(body,nc,p1,nl,p2,n)=>"<b>"+body+"</b> ("+fmtN(n)+(n===1?" photograph":" photographs")+"): <b>"+p1+
       " %</b> are stopped down beyond f/"+nc+", where diffraction already matches the pixel; <b>"+p2+
-      " %</b> go past f/"+nl+", where real detail falls below half the sensor.",
-    difVerd:(p)=> p<10 ? "With less than 10 % crossing the critical aperture, the archive uses the resolution you paid for: L-DNG is justified."
+      " %</b> go past f/"+nl+", where real detail falls below a quarter of the megapixels.",
+    difVerd:(p,hi)=> !hi ? (p<10 ? "With less than 10 % crossing the critical aperture, the archive uses the resolution you paid for."
+                : p<30 ? "Between 10 and 30 % crossing the critical aperture, stopping down that far is the exception in the way you shoot: watch the deep-depth shots."
+                : "30 % or more of your photographs go past the critical aperture: in those, diffraction already eats part of the resolution. Open up whenever depth of field allows.")
+                : p<10 ? "With less than 10 % crossing the critical aperture, the archive uses the resolution you paid for: L-DNG is justified."
                 : p<30 ? "Between 10 and 30 % crossing the critical aperture, stopping down that far is the exception in the way you shoot: stay on L-DNG and watch the deep-depth shots."
                 : "30 % or more of your photographs go past the critical aperture: in those, L-DNG adds little or nothing over M-DNG. Either open up, or save half the disk.",
     difLink:"The why, with the figures and the Airy disc, in the diffraction tab of sensor.html.",
-    gainNone:"No body with a known switching point (M11 200, Q3 400, SL3-S 640) among these photographs.",
-    gainLine:(body,iso,p,n)=>"<b>"+body+"</b>: of its "+fmtN(n)+
-      (n===1?" low-light photograph":" low-light photographs")+" (EV &lt; 8), <b>"+p+" %</b> stay below ISO "+iso+
-      ", the point where the sensor switches to its second gain.",
+    gainNone:"No handheld low-light photograph (EV < 8, up to 1 s, no flash) from a body with a measured switching point: M11 200, M11 Monochrom 400, Q3 between 200 and 400, SL3 320, SL3-S 640.",
+    gainLine:(body,iso,p,n,lo)=>"<b>"+body+"</b>: of its "+fmtN(n)+
+      (n===1?" handheld low-light photograph":" handheld low-light photographs")+" (EV &lt; 8, up to 1 s, no flash), <b>"+p+" %</b> stay at ISO "+lo+
+      " or below, before the sensor switches to its second gain (ISO "+iso+").",
     gainVerd:(p)=> p<25 ? "You are already on the good side of the step: nothing to change."
-                : p<50 ? "Between a quarter and a half of your low-light photographs sit one stop short of clean shadows: raise the Auto-ISO floor to the switching point."
-                : "More than half of your low-light photographs are in the worst read-noise zone: one more stop of ISO would have given cleaner shadows at no cost in range.",
+                : p<50 ? "Between a quarter and a half of your low-light photographs sit before the step: when ISO lands one or two thirds below it, take it up to the switching point."
+                : "More than half of your low-light photographs stay in the first gain, the one with more read noise. If you are one or two thirds from the switching point, go up to it and the shadows come out cleaner; from further down, what you gain in the shadows you pay in the highlights.",
     gainLink:"The two noise series, body by body, in the noise section of sensor.html.",
     shakeNone:"Without focal length and shutter together, camera shake cannot be measured.",
     shakeLine:(p,n,lim)=>"<b>"+p+" %</b> of your handheld photographs ("+fmtN(n)+
       ") run slower than their own 1/f threshold (median threshold: "+lim+
-      "). Anything longer than a second is left out as tripod work.",
+      "), before counting any stabiliser. Anything longer than a second is left out as tripod work.",
     shakeVerd:(p)=> p<15 ? "Below 15 %, your hand and your shutter agree."
-                 : p<35 ? "Between 15 and 35 %: you are one stop of ISO short, or one stabiliser short, in the dark scenes."
-                 : "More than a third below 1/f: at 60 Mpx that shows at 100 %. Raise the Auto-ISO floor or move to the stabilised body for those scenes.",
+                 : p<35 ? "Between 15 and 35 %: without a stabiliser, you are about one stop of shutter speed short in the dark scenes."
+                 : "More than a third below 1/f: without a stabiliser that shows at 100 %. Ask Auto ISO for a faster minimum shutter speed, or keep those scenes for the stabilised body or lens.",
     shakeLink:"The 1/f threshold and its stabilised version, in programa-camara.html.",
     covOut:(p15,p1)=>fmtN(p15,0)+" % within ±15 % · "+fmtN(p1,0)+" % within one framing stop",
     covNote:(one,pOne,a,b,pPair)=>"Your best single focal length would be <b>"+one+
@@ -716,7 +726,7 @@ const DICT={
     wideVerd:(p)=> p>=40 ? "you do use the speed you paid for"
                 : p>=15 ? "you open it up now and then"
                 : "you paid for an aperture you do not use",
-    sleepNone:"every lens of yours has been used within the last year",
+    sleepNone:"no identified lens has sat unused for six months or more",
     sleepSub:(n,m,pct)=>"unused for "+fmtN(m)+" months · "+fmtN(n)+" photographs in all, "+
       fmtN(pct,1)+" % of the archive",
     sleepSell:" · a candidate to sell or to leave at home",
@@ -727,9 +737,9 @@ const DICT={
     vTitle:"What your photographs say",
     vHabit:(mm,p,n,ev1,ev2,h1,h2)=>"You shoot mostly at <b>"+mm+" mm</b> ("+p+
       " % of your photographs), at <b>f/"+n+"</b> median, in light of <b>EV "+ev1+" to "+ev2+
-      "</b>, and mostly between "+h1+" and "+h2+".",
-    vConc:(p,lens)=>"<b>"+p+" %</b> comes from a single lens, the <b>"+lens+"</b>.",
-    vWide:(lens,w,p)=>"Of the <b>"+lens+"</b> (f/"+w+") only <b>"+p+
+      "</b>, and at least half of them between "+h1+" and "+h2+".",
+    vConc:(p,lens)=>"Of the photographs with an identified lens, <b>"+p+" %</b> come from a single one, the <b>"+lens+"</b>.",
+    vWide:(lens,w,p)=>"Of the <b>"+lens+"</b> (f/"+w+") <b>"+p+
       " %</b> of the photographs are wide open, ±⅓ stop: ",
     vSleep:(lens,m)=>"The <b>"+lens+"</b> has gone <b>"+fmtN(m)+"</b> months unused.",
     vFilter:(name)=>"Everything above refers to the filtered subset: "+name+(/[.]$/.test(name)?"":"."),
@@ -747,6 +757,24 @@ function locale(){ return document.documentElement.lang==="en" ? "en-GB" : "es-E
 function fmtN(x,dec){
   if(!Number.isFinite(x)) return "—";
   return x.toLocaleString(locale(),{minimumFractionDigits:dec||0,maximumFractionDigits:dec||0});
+}
+/* Diafragma: dos decimales solo donde hacen falta (f/0,95, f/1,25). */
+function fmtAp(v){
+  return Number.isFinite(v) ? v.toLocaleString(locale(),{maximumFractionDigits:v<1.3?2:1}) : "—";
+}
+/* Ventana de horas más corta (circular: puede cruzar la medianoche) que reúne
+   al menos la mitad de las fotos. */
+function hourWindow(hrs){
+  const c=new Array(24).fill(0); hrs.forEach(h=>c[h]++);
+  for(let len=1;len<=24;len++){
+    let best=-1,bs=0;
+    for(let s=0;s<24;s++){
+      let n=0; for(let k=0;k<len;k++) n+=c[(s+k)%24];
+      if(n>best){ best=n; bs=s; }
+    }
+    if(2*best>=hrs.length) return [bs,(bs+len)%24];
+  }
+  return [0,0];
 }
 function median(sorted){
   const n=sorted.length; if(!n) return NaN;
@@ -821,6 +849,36 @@ function scanIFD(dv,base,ifdOff,le,cb){
 }
 
 /* TIFF completo (también un DNG desde el byte 0, o el interior de un APP1). */
+const TAGS0={0x010F:"make",0x0110:"model",0x0112:"ori",0x8769:"exifOff"};
+const TAGSX={0x829A:"tsec",0x829D:"fnum",0x8827:"iso",0x8832:"rei",0x8833:"isoSpeed",0x9003:"dto",
+             0x9209:"flash",0x920A:"focal",0xA405:"focal35",0xA434:"lens"};
+function rdAny(dv,typ,cnt,off,le){
+  return typ===2 ? rdAscii(dv,off,cnt) : (typ===5||typ===10) ? rdRat(dv,off,le) : rdInt(dv,typ,off,le);
+}
+/* Segunda vuelta para TIFF y DNG que guardan el IFD lejos del principio (los
+   que exportan muchos editores lo ponen al final): lee solo esos trozos. */
+async function parseTIFFfar(file,le){
+  const rd=async(off,len)=>new DataView(await file.slice(off,off+len).arrayBuffer());
+  const res={};
+  const ifd=async(off,tags)=>{
+    if(!(off>0) || off+2>file.size) return;
+    const n=(await rd(off,2)).getUint16(0,le);
+    if(!n || n>512) return;
+    const d=await rd(off+2,n*12);
+    for(let e=0;e+12<=d.byteLength;e+=12){
+      const k=tags[d.getUint16(e,le)]; if(!k) continue;
+      const typ=d.getUint16(e+2,le), cnt=d.getUint32(e+4,le), sz=(TYPE_SIZE[typ]||1)*cnt;
+      if(sz<=4) res[k]=rdAny(d,typ,cnt,e+8,le);
+      else if(sz<=4096){
+        const v=await rd(d.getUint32(e+8,le),sz);
+        if(v.byteLength===sz) res[k]=rdAny(v,typ,cnt,0,le);
+      }
+    }
+  };
+  await ifd((await rd(4,4)).getUint32(0,le),TAGS0);
+  await ifd(res.exifOff,TAGSX);
+  return res;
+}
 function parseTIFF(dv,base){
   try{
     if(base+8>dv.byteLength) return null;
@@ -892,8 +950,10 @@ async function readMeta(file){
     return hasAny(ex) ? {status:"ok",exif:ex} : {status:"noexif"};
   }
   if(m0===0x4949 || m0===0x4D4D){                     /* TIFF / DNG */
-    const ex=parseTIFF(dv,0);
+    let ex=parseTIFF(dv,0);
     if(ex===null) return {status:"bad"};
+    if(file.size>dv.byteLength && !(ex.tsec && ex.dto && ex.model))
+      try{ ex=Object.assign(ex,await parseTIFFfar(file,m0===0x4949)); }catch(err){}
     return hasAny(ex) ? {status:"ok",exif:ex} : {status:"noexif"};
   }
   return {status:"bad"};                              /* ni JPEG ni TIFF */
@@ -904,6 +964,7 @@ function parseDate(s){
   if(!s) return null;
   const m=/^(\d{4}):(\d{2}):(\d{2})[ T](\d{2}):(\d{2}):(\d{2})/.exec(s);
   if(!m) return null;
+  if(+m[1]<1900 || +m[2]<1 || +m[3]<1) return null;     /* reloj sin poner: 0000:00:00 */
   const d=new Date(+m[1],+m[2]-1,+m[3],+m[4],+m[5],+m[6]);
   return isNaN(d.getTime()) ? null : d;
 }
@@ -954,9 +1015,17 @@ function toRow(file,ex){
    Conmutación de la ganancia dual: sección de ruido de sensor.html.
    Umbral de trepidación 1/f: programa-camara.html.
    ===================================================================== */
-const PITCH=[{re:/SL3-S/i,p:5.94},{re:/M11/i,p:3.76},{re:/\bQ3\b/i,p:3.76}];
-const GAIN =[{re:/SL3-S/i,iso:640},{re:/M11/i,iso:200},{re:/\bQ3\b/i,iso:400}];
-const HIRES=/M11|\bQ3\b/i;                      /* 60 Mpx: umbral 1/(2f) */
+/* SL3: 36 mm / 9520 px = 3,78 µm según la hoja técnica de Leica; se agrupa con
+   los otros 60 Mpx porque el diafragma crítico es el mismo, f/5,6. */
+const PITCH=[{re:/SL3-?S/i,p:5.94},{re:/M11|\bQ3\b|\bSL3\b/i,p:3.76}];
+/* iso: primer ISO medido ya en la segunda ganancia; lo: último medido en la
+   primera. Ruido de lectura de PhotonsToPhotos (e⁻): SL3-S 500→640, 4,86→1,89;
+   M11 160→200, 3,05→1,52; M11 Monochrom 320→400, 2,99→1,34; SL3 250→320,
+   14,0→7,1. La Q3 solo está medida en pasos enteros (200→400, 3,34→1,53): el
+   punto exacto queda entre los dos. Q3 Monochrom: sin medida, sin veredicto. */
+const GAIN =[{re:/SL3-?S/i,lo:500,iso:640},{re:/M11.*MONO/i,lo:320,iso:400},{re:/M11/i,lo:160,iso:200},
+             {re:/\bQ3\b.*MONO/i,lo:0,iso:0},{re:/\bQ3\b/i,lo:200,iso:400},{re:/\bSL3\b/i,lo:250,iso:320}];
+const HIRES=/M11|\bQ3\b|\bSL3\b(?!-?S)/i;       /* 60 Mpx: umbral 1/(2f) */
 function bodyPitch(b){
   if(!b) return null;
   for(const e of PITCH) if(e.re.test(b)) return e.p;
@@ -964,7 +1033,7 @@ function bodyPitch(b){
 }
 function bodyGain(b){
   if(!b) return null;
-  for(const e of GAIN) if(e.re.test(b)) return e.iso;
+  for(const e of GAIN) if(e.re.test(b)) return e.iso?e:null;
   return null;
 }
 function nCrit(p){ return 1.49*p; }
@@ -998,7 +1067,12 @@ function paintSummary(){
 }
 
 /* La clave de deduplicación al añadir carpetas o importar el CSV. */
-function rowKey(r){ return r.name+" "+(r.date?r.date.getTime():""); }
+/* Con fecha: nombre sin extensión + segundo + cuerpo, de modo que la pareja
+   DNG + JPG de un mismo disparo cuenta una vez. Sin fecha: nombre completo. */
+function rowKey(r){
+  return r.date ? r.name.replace(/\.[^.]+$/,"").toLowerCase()+"|"+r.date.getTime()+"|"+r.body
+                : r.name;
+}
 function addMode(){ return !!$("#er-addMode").checked; }
 /* Devuelve cuántas se descartaron por repetidas. */
 function mergeRows(fresh){
@@ -1148,14 +1222,19 @@ function drawBars(svg,bins,opt){
     }
   }
   /* marcas verticales de umbral, delante */
-  (opt.marks||[]).forEach((m,i)=>{
-    const p=binPos(m.v,bins,opt.linear);
-    if(p===null) return;
-    const x=L+bw*p, col=m.color||"var(--g1)";
-    const yl=padT+2+(i%2)*11;
+  const rowEnd=[];                       /* hasta dónde llega el texto de cada fila */
+  (opt.marks||[]).map(m=>({m:m,p:binPos(m.v,bins,opt.linear)})).filter(o=>o.p!==null)
+    .sort((a,b)=>a.p-b.p).forEach(o=>{
+    const m=o.m, x=L+bw*o.p, col=m.color||"var(--g1)";
+    const wl=(m.lab||"").length*5.6+8, right=x+wl>W;      /* al borde, hacia la izquierda */
+    const a=right?x-wl:x, z=right?x:x+wl;
+    let row=0; while(row<5 && rowEnd[row]>a) row++;
+    rowEnd[row]=z;
+    const yl=padT+2+row*11;
     g+='<g><line x1="'+x+'" y1="'+padT+'" x2="'+x+'" y2="'+(padT+ih)+'" stroke="'+col+
        '" stroke-width="1.3" stroke-dasharray="4 3"/>'+
-       '<text x="'+(x+4)+'" y="'+yl+'" font-size="9" fill="'+col+'">'+esc(m.lab||"")+
+       '<text x="'+(right?x-4:x+4)+'" y="'+yl+'" font-size="9"'+(right?' text-anchor="end"':'')+
+       ' fill="'+col+'">'+esc(m.lab||"")+
        '</text></g>';
   });
   if(opt.cap)
@@ -1184,9 +1263,11 @@ function binPos(v,bins,linear){
 
 /* escalas canónicas */
 const CANON_F=[10,12,15,18,21,24,28,35,50,75,90,135,200,280,400,600];
-const AP_STOPS=[0.7,0.8,0.95,1,1.1,1.2,1.4,1.6,1.8,2,2.2,2.5,2.8,3.2,3.5,4,
+const AP_STOPS=[0.7,0.8,0.95,1,1.1,1.2,1.4,1.6,1.7,1.8,2,2.2,2.5,2.8,3.2,3.5,4,
                 4.5,5,5.6,6.3,7.1,8,9,10,11,13,14,16,18,20,22,25,29,32];
-const ISO_STOPS=[25,50,100,200,400,800,1600,3200,6400,12800,25600,51200,102400,204800];
+const ISO_STOPS=[25,32,40,50,64,80,100,125,160,200,250,320,400,500,640,800,1000,1250,1600,2000,2500,3200,
+                 4000,5000,6400,8000,10000,12500,16000,20000,25000,32000,40000,50000,64000,80000,100000,
+                 125000,160000,200000];
 const SH_STOPS=[120,60,30,15,8,4,2,1,1/2,1/4,1/8,1/15,1/30,1/60,1/125,1/250,
                 1/500,1/1000,1/2000,1/4000,1/8000,1/16000];
 
@@ -1203,7 +1284,10 @@ function focalBin(eq){
   return Math.abs(Math.log(eq/CANON_F[i]))<=Math.log(1.15) ? CANON_F[i] : Math.round(eq);
 }
 function shutterLab(sec){
-  return sec>=1 ? fmtN(sec)+" s" : "1/"+fmtN(Math.round(1/sec));
+  /* de 0,3 s en adelante las cámaras no usan fracciones: 0,8 s y no «1/1» */
+  const inv=1/sec, n=Math.round(inv);
+  if(sec<1 && sec>=0.29 && Math.abs(inv-n)>0.05) return fmtN(sec,1)+" s";
+  return sec>=1 ? fmtN(sec,Math.abs(sec-Math.round(sec))>0.05?1:0)+" s" : "1/"+fmtN(n);
 }
 /* histograma en una escala de pasos: barras contiguas del mínimo al máximo usados */
 function stopBins(vals,stops,labFn){
@@ -1275,10 +1359,12 @@ function aperMarks(sub){
 }
 /* marcas de conmutación de ganancia sobre el histograma de ISO */
 function isoMarks(sub){
-  const set=new Set();
-  sub.forEach(r=>{ const g=bodyGain(r.body); if(g) set.add(g); });
-  return [...set].sort((a,b)=>a-b)
-    .map(v=>({v:v,lab:LBL("mkGain")+" "+fmtN(v),color:"var(--g1)"}));
+  const m=new Map();
+  sub.forEach(r=>{ const g=bodyGain(r.body); if(g){ const k=g.lo+"|"+g.iso, o=m.get(k)||{g:g,b:new Set()};
+    o.b.add(r.body.replace(/^leica\s+(camera\s+ag\s+)?/i,"")); m.set(k,o); } });
+  /* la raya va entre el último ISO de la primera ganancia y el primero de la segunda */
+  return [...m.values()].map(o=>({v:Math.sqrt(o.g.lo*o.g.iso),
+    lab:[...o.b].join(", ")+" · "+LBL("mkGain")+" "+(o.g.iso>1.5*o.g.lo?fmtN(o.g.lo)+"–":"")+fmtN(o.g.iso),color:"var(--g1)"}));
 }
 /* marca del umbral 1/f mediano sobre el histograma de velocidad */
 function shutMarks(sub){
@@ -1296,7 +1382,7 @@ function paintCharts(){
 
   /* diafragma, ISO, obturación */
   drawBars($("#svAper"),
-    stopBins(sub.map(r=>r.fnum).filter(v=>v>0),AP_STOPS,v=>fmtN(v,v%1?1:0)),
+    stopBins(sub.map(r=>r.fnum).filter(v=>v>0),AP_STOPS,fmtAp),
     {rot:true,color:"var(--g5)",cap:"f/",marks:aperMarks(sub)});
   drawBars($("#svIso"),
     stopBins(sub.map(r=>r.iso).filter(v=>v>0),ISO_STOPS,v=>fmtN(v)),
@@ -1366,7 +1452,7 @@ function difStats(sub){
     if(!(r.fnum>0)) return;
     const p=(fixed!==null)?fixed:bodyPitch(r.body);
     if(!(p>0)) return;
-    const k=r.body+" "+p;
+    const k=r.body+"|"+p;
     let g=m.get(k);
     if(!g){ g={body:r.body,p:p,n:0,over:0,over2:0}; m.set(k,g); }
     g.n++;
@@ -1380,31 +1466,32 @@ function paintDifNote(sub){
   const el=$("#er-difNote"), st=difStats(sub);
   if(st===null){ el.textContent=LBL("difOff"); return; }
   if(!st.length){ el.textContent=LBL("difNone"); return; }
-  const worst=Math.max(...st.map(g=>100*g.over/g.n));
+  const v=LBL("difVerd")(100*st[0].over/st[0].n,st[0].p<5);
   const html=st.map(g=>LBL("difLine")(esc(dispBody(g.body)),fmtN(nCrit(g.p),1),
       fmtN(100*g.over/g.n,0),fmtN(2*nCrit(g.p),1),fmtN(100*g.over2/g.n,0),g.n)).join(" ");
-  el.innerHTML=html+" <b>"+esc(LBL("difVerd")(worst))+"</b> "+
+  el.innerHTML=html+" <b>"+esc((st.length>1?dispBody(st[0].body)+": ":"")+v)+"</b> "+
     '<a href="sensor.html#difraccion">'+esc(LBL("difLink"))+"</a>";
 }
 function gainStats(sub){
   const m=new Map();
   sub.forEach(r=>{
     const gi=bodyGain(r.body);
-    if(!gi || !(r.iso>0) || r.ev==null || r.ev>=8) return;
+    /* más de 1 s (trípode) o con flash, el ISO bajo es una elección y no un descuido */
+    if(!gi || !(r.iso>0) || r.ev==null || r.ev>=8 || r.tsec>1 || r.flash) return;
     let g=m.get(r.body);
-    if(!g){ g={body:r.body,iso:gi,n:0,below:0}; m.set(r.body,g); }
+    if(!g){ g={body:r.body,iso:gi.iso,lo:gi.lo,n:0,below:0}; m.set(r.body,g); }
     g.n++;
-    if(r.iso<gi) g.below++;
+    if(r.iso<=gi.lo*1.01) g.below++;
   });
   return [...m.values()].sort((a,b)=>b.n-a.n);
 }
 function paintGainNote(sub){
   const el=$("#er-gainNote"), st=gainStats(sub);
   if(!st.length){ el.textContent=LBL("gainNone"); return; }
-  const worst=Math.max(...st.map(g=>100*g.below/g.n));
+  const v=LBL("gainVerd")(100*st[0].below/st[0].n);
   const html=st.map(g=>LBL("gainLine")(esc(dispBody(g.body)),fmtN(g.iso),
-      fmtN(100*g.below/g.n,0),g.n)).join(" ");
-  el.innerHTML=html+" <b>"+esc(LBL("gainVerd")(worst))+"</b> "+
+      fmtN(100*g.below/g.n,0),g.n,fmtN(g.lo))).join(" ");
+  el.innerHTML=html+" <b>"+esc((st.length>1?dispBody(st[0].body)+": ":"")+v)+"</b> "+
     '<a href="sensor.html#ruido">'+esc(LBL("gainLink"))+"</a>";
 }
 function shakeStats(sub){
@@ -1501,7 +1588,8 @@ function bestKit(sub){
     if(s>pn){ pn=s; pa=keys[i]; pb=keys[j]; }
   }
   return {one:one, oneP:coverage(sub,one,0.7,1.4),
-          a:pa, b:pb, pairP:(keys.length>1 && pn>=0) ? 100*pn/sub.length : NaN};
+          a:pa, b:pb, pairP:(keys.length>1 && pn>=0) ? 100*sub.filter(r=>
+            [pa,pb].some(f=>r.eq/f>=0.7 && r.eq/f<=1.4)).length/sub.length : NaN};
 }
 function paintCov(){
   const sub=subset().filter(r=>r.eq>0);
@@ -1537,7 +1625,7 @@ function buildWide(){
   ST.rows.forEach(r=>{ if(r.lens) names.add(r.lens); });
   names.forEach(n=>{
     /* «Summilux-M 1:1.4/35 ASPH.» → 1,4; en los zoom, el extremo luminoso */
-    const m=/1:\s*(\d+(?:[.,]\d+)?)/.exec(n);
+    const m=/(?:1:\s*|\bf\/?\s?|mm\s?f\/?\s?)(\d+(?:[.,]\d+)?)/i.exec(n);   /* y «35mm F1.4», «f/2.8» */
     let w=m ? parseFloat(m[1].replace(",",".")) : NaN;
     if(!(w>=0.7 && w<=32)) w=NaN;
     const obs=mins.get(n);
@@ -1698,7 +1786,7 @@ function paintCards(){
   const evs=sub.map(r=>r.ev).filter(v=>v!=null);
   if(evs.length){
     $("#er-cEV").textContent="EV "+fmtN(medOf(evs),1);
-    $("#er-cEVq").textContent=fmtN(quart(evs,0.25),1)+" a "+fmtN(quart(evs,0.75),1);
+    $("#er-cEVq").textContent=fmtN(quart(evs,0.25),1)+LBL("to")+fmtN(quart(evs,0.75),1);
   }else{
     $("#er-cEV").textContent="—"; $("#er-cEVq").textContent="—";
   }
@@ -1707,7 +1795,7 @@ function paintCards(){
   const w=wideCard(sub);
   if(w){
     $("#er-cWide").textContent=fmtN(w.pct,0)+" %";
-    $("#er-cWideLens").textContent=w.lens+" (f/"+fmtN(w.w,w.w%1?1:0)+")";
+    $("#er-cWideLens").textContent=w.lens+" (f/"+fmtAp(w.w)+")";
   }else{
     $("#er-cWide").textContent=LBL("wideNone");
     $("#er-cWideLens").textContent=LBL("wideNoLens");
@@ -1828,7 +1916,7 @@ function paintTable(kind,tbodyId){
     }else{
       const w=wideOf(key);
       cells='<td>'+eqM+'</td><td>'+nM+'</td>'+
-            '<td>'+(w?fmtN(w,w%1?1:0):"—")+'</td>'+
+            '<td>'+(w?fmtAp(w):"—")+'</td>'+
             '<td>'+pctCell(g.wo,g.woN)+'</td><td>'+pctCell(g.w1,g.woN)+'</td>'+
             '<td>'+tM+'</td><td>'+isoM+'</td><td>'+pctCell(g.shU,g.shN)+'</td>';
     }
@@ -1864,7 +1952,7 @@ function paintVerdict(){
   if(topF!==null && fns.length && evs.length && hrs.length){
     P.push(LBL("vHabit")(fmtN(topF),fmtN(100*topFN/fTot,0),fmtN(medOf(fns),1),
       fmtN(quart(evs,0.25),0),fmtN(quart(evs,0.75),0),
-      fmtN(Math.round(quart(hrs,0.25)))+" h",fmtN(Math.round(quart(hrs,0.75)))+" h"));
+      ...hourWindow(hrs).map(h=>String(h).padStart(2,"0")+":00")));
   }
   /* concentración en un objetivo */
   const lm=new Map(); let lTot=0;
@@ -1875,7 +1963,7 @@ function paintVerdict(){
 
   /* plena abertura */
   const w=wideCard(sub);
-  if(w) P.push(LBL("vWide")(esc(w.lens),fmtN(w.w,w.w%1?1:0),fmtN(w.pct,0))+
+  if(w) P.push(LBL("vWide")(esc(w.lens),fmtAp(w.w),fmtN(w.pct,0))+
     "<b>"+esc(LBL("wideVerd")(w.pct))+"</b>.");
 
   /* difracción, por cuerpo */
@@ -1884,7 +1972,7 @@ function paintVerdict(){
     const g=dif[0];
     P.push(LBL("difLine")(esc(dispBody(g.body)),fmtN(nCrit(g.p),1),fmtN(100*g.over/g.n,0),
       fmtN(2*nCrit(g.p),1),fmtN(100*g.over2/g.n,0),g.n)+
-      " <b>"+esc(LBL("difVerd")(100*g.over/g.n))+"</b>");
+      " <b>"+esc(LBL("difVerd")(100*g.over/g.n,g.p<5))+"</b>");
   }
   /* trepidación */
   const sh=shakeStats(sub);
@@ -1893,7 +1981,7 @@ function paintVerdict(){
   /* ganancia dual */
   const gs=gainStats(sub);
   if(gs.length) P.push(LBL("gainLine")(esc(dispBody(gs[0].body)),fmtN(gs[0].iso),
-    fmtN(100*gs[0].below/gs[0].n,0),gs[0].n)+
+    fmtN(100*gs[0].below/gs[0].n,0),gs[0].n,fmtN(gs[0].lo))+
     " <b>"+esc(LBL("gainVerd")(100*gs[0].below/gs[0].n))+"</b>");
   /* cobertura con una sola focal */
   const kit=bestKit(sub.filter(r=>r.eq>0));
@@ -2043,7 +2131,7 @@ $("#chip").addEventListener("keydown",e=>{
 $("#er-pitch").addEventListener("change",()=>{
   const sub=subset();
   drawBars($("#svAper"),
-    stopBins(sub.map(r=>r.fnum).filter(v=>v>0),AP_STOPS,v=>fmtN(v,v%1?1:0)),
+    stopBins(sub.map(r=>r.fnum).filter(v=>v>0),AP_STOPS,fmtAp),
     {rot:true,color:"var(--g5)",cap:"f/",marks:aperMarks(sub)});
   paintDifNote(sub); paintVerdict();
 });
